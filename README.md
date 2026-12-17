@@ -235,3 +235,27 @@ cd backend && php vendor/phpunit/phpunit/phpunit
 | `backend/database/migrations/` | 数据库表结构迁移文件 |
 
 历史测试报告、审计报告、部署手册等已不再随仓库保留，如有需要请向运维侧索取。
+
+---
+
+## 八、License
+
+本项目采用 [MIT License](LICENSE) 开源许可。
+
+你可以自由地使用、复制、修改、合并、发布、分发、再授权和/或销售本软件的副本，唯一的要求是在所有副本或实质性部分中保留上述版权声明与许可声明。
+
+```
+Copyright (c) 2026 jackyduhai
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+```
+
+软件按「原样」提供，不附带任何明示或暗示的担保。完整条款见仓库根目录的 [`LICENSE`](LICENSE) 文件。
