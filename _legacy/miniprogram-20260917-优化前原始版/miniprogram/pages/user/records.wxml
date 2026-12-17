@@ -1,0 +1,177 @@
+<view class="container">
+  <!-- 顶部导航栏 -->
+    <view class="nav-fixed-wrap">
+<view class="nav-header" style="padding-top: {{statusBarHeight}}px;">
+    <view class="nav-back" bindtap="goBack">
+      <van-icon name="arrow-left" size="40rpx" color="#333" />
+    </view>
+    <text class="nav-title">巡检记录</text>
+    <view class="nav-placeholder"></view>
+  </view>
+  </view>
+  <view class="nav-spacer" style="height: calc({{statusBarHeight}}px + 88rpx);"></view>
+
+  <scroll-view class="page-scroll" scroll-y refresher-enabled refresher-triggered="{{isRefreshing}}" bindrefresherrefresh="onRefresh" refresher-default-style="black" bindscrolltolower="onReachBottom">
+
+  <!-- 月份筛选器 -->
+  <view class="month-filter-section">
+    <view class="month-selector" bindtap="openMonthPicker">
+      <text class="current-month">{{currentMonthDisplay}}</text>
+      <van-icon name="arrow-down" size="32rpx" color="#666" />
+    </view>
+  </view>
+
+  <!-- 统计卡片 -->
+  <view class="stats-card">
+    <view class="stats-content">
+      <text class="stats-number">{{monthlyCount}}</text>
+      <text class="stats-label">{{statsLabel}}</text>
+    </view>
+    <view class="stats-icon">
+      <van-icon name="records-o" size="80rpx" color="#07c160" />
+    </view>
+  </view>
+
+  <!-- 加载中 -->
+  <view class="loading-container" wx:if="{{loading}}">
+    <van-loading type="spinner" size="60rpx" color="#1989fa">加载中...</van-loading>
+  </view>
+
+  <!-- 记录列表 -->
+  <view class="record-list" wx:if="{{!loading}}">
+    <!-- 有记录时显示时间线 -->
+    <block wx:if="{{recordList.length > 0}}">
+      <view class="timeline">
+        <view 
+          class="timeline-item"
+          wx:for="{{recordList}}"
+          wx:key="inspection_id"
+        >
+          <!-- 时间线节点 -->
+          <view class="timeline-left">
+            <view class="timeline-node">
+              <view class="node-dot"></view>
+            </view>
+            <view class="timeline-line" wx:if="{{index !== recordList.length - 1}}"></view>
+          </view>
+          
+          <!-- 记录内容 -->
+          <view class="timeline-content">
+            <!-- 日期时间 -->
+            <view class="record-datetime">
+              <text class="datetime-text">{{item.dateTime}}</text>
+            </view>
+            
+            <!-- 记录卡片 -->
+            <view class="record-card">
+              <!-- 左侧：信息区域 -->
+              <view class="record-info">
+                <!-- 车牌号 -->
+                <view class="record-plate">
+                  <van-icon name="car-o" size="32rpx" color="#1989fa" />
+                  <text class="plate-text">{{item.plate_number_formatted}}</text>
+                </view>
+                
+                <!-- 巡检员 -->
+                <view class="record-inspector">
+                  <van-icon name="user-o" size="32rpx" color="#666" />
+                  <text class="inspector-text">{{item.inspector_name}}</text>
+                </view>
+
+                <!-- 已申报闲置但登记车辆实际停放（正常扣减） -->
+                <view class="idle-parked-tag" wx:if="{{item.idle_period}}">
+                  <text>已申报闲置 · 实际停放</text>
+                </view>
+              </view>
+              
+              <!-- 右侧：照片区域 -->
+              <view class="record-photo-section {{item.photoLoadError ? 'load-error' : ''}}" wx:if="{{item.photo_url}}">
+                <image 
+                  src="{{item.photo_url}}"
+                  mode="scaleToFill"
+                  class="photo-thumb"
+                  bindtap="previewImage"
+                  data-url="{{item.photo_url}}"
+                  lazy-load="{{true}}"
+                  webp="{{false}}"
+                  bindload="onImageLoad"
+                  binderror="onImageError"
+                  data-index="{{index}}"
+                  show-menu-by-longpress="{{true}}"
+                />
+                <view class="photo-hint">
+                  <text>点击放大</text>
+                </view>
+              </view>
+              
+              <!-- 无照片提示 -->
+              <view class="no-photo-section" wx:if="{{!item.photo_url}}">
+                <van-icon name="photo-o" size="48rpx" color="#ccc" />
+                <text>未拍照</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+      
+      <!-- 加载更多 -->
+      <view class="loading-more" wx:if="{{loadingMore}}">
+        <van-loading type="spinner" size="40rpx" color="#999">加载中...</van-loading>
+      </view>
+      
+      <!-- 到底提示 -->
+      <view class="no-more" wx:if="{{!hasMore && recordList.length > 0}}">
+        <text class="no-more-text">没有更多了</text>
+      </view>
+    </block>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{recordList.length === 0}}">
+      <van-empty
+        description="{{emptyText}}"
+        image="search"
+      />
+    </view>
+  </view>
+  </scroll-view>
+</view>
+
+<!-- 月份选择器弹窗 -->
+<van-popup
+  show="{{monthPickerVisible}}"
+  position="bottom"
+  round
+  bind:close="closeMonthPicker"
+>
+  <view class="month-picker">
+    <view class="picker-header">
+      <text class="picker-title">选择月份</text>
+      <view class="picker-close" bindtap="closeMonthPicker">
+        <van-icon name="cross" size="40rpx" color="#999" />
+      </view>
+    </view>
+    <scroll-view class="month-list" scroll-y>
+      <view 
+        class="month-item {{currentMonth === item.value ? 'active' : ''}}"
+        wx:for="{{monthList}}"
+        wx:key="value"
+        bindtap="onMonthSelect"
+        data-value="{{item.value}}"
+      >
+        <text class="month-label">{{item.label}}</text>
+        <van-icon 
+          wx:if="{{currentMonth === item.value}}"
+          name="success" 
+          size="36rpx" 
+          color="#1989fa" 
+        />
+      </view>
+    </scroll-view>
+  </view>
+</van-popup>
+
+<!-- Toast提示 -->
+<van-toast id="van-toast" />
+
+<!-- Dialog弹窗 -->
+<van-dialog id="van-dialog" />

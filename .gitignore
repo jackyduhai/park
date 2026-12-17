@@ -1,0 +1,97 @@
+# Dependencies
+backend/vendor/
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Cache
+backend/storage/framework/cache/
+backend/storage/framework/sessions/
+backend/storage/framework/views/
+backend/storage/logs/
+!backend/storage/framework/cache/.gitignore
+!backend/storage/framework/sessions/.gitignore
+!backend/storage/framework/views/.gitignore
+!backend/storage/logs/.gitignore
+
+# Database
+*.sqlite
+*.sqlite3
+
+# Build files
+dist/
+build/
+
+# WeChat Developer Tools
+miniprogram/project.private.config.json
+
+# 调试/一次性脚本（严禁提交或部署到 web 目录）
+check_*.php
+debug_*.php
+fix_*.php
+test_*.php
+verify_*.php
+set_customer_pwd.php
+clear_cache.php
+
+# 部署产物与本地密钥
+backend_deploy.zip
+*.zip
+.env.production
+backend/.env.production
+
+# 小程序依赖
+miniprogram/node_modules/
+miniprogram/minitest/
+
+# 部署暂存目录（本地打包中间态，不属于源码）
+/.stage7/
+/.stage8/
+
+# 误落项目根的部署残留（真源唯一为 backend/app/）
+/app/
+
+# IDE / 工具本地配置
+.trae/
+
+# 子目录工作区数据（真源为项目根 .workbuddy/）
+/backend/.workbuddy/
+
+# 本地测试环境（含 APP_KEY 与本机绝对路径，不入库）
+backend/.env.testing
+
+# ops 测试脚本运行产生的 vhost 备份（每次跑测试都会重新生成）
+/ops-tests/**/*.bak-*
+
+# 临时文件
+temp_*
+*.tmp
+
+# Python 字节码缓存（deploy_tool.py 等工具链）
+__pycache__/
+*.pyc
+
+# Windows 保留设备名残留（某次重定向误建；沙箱内 DeleteFileW 恒拒绝访问，
+# 需在管理员 cmd 里执行 del "\\?\D:\Trea\PARK\miniprogram\NUL" 手工清理）
+/miniprogram/NUL

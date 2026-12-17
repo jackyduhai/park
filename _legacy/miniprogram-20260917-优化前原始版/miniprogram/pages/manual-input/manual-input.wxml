@@ -1,0 +1,166 @@
+<!-- 手动录入车牌号页 - 支持省份选择、城市字母选择、车牌号码输入 -->
+<view class="container">
+  <!-- 顶部蓝色区域 -->
+    <view class="nav-spacer"></view>
+<view class="top-section">
+    <!-- 状态栏占位 -->
+      <view class="nav-fixed-wrap nav-fixed-wrap--brand">
+<view class="status-bar"></view>
+    
+    <!-- 自定义导航栏 -->
+    <view class="custom-nav">
+      <view class="nav-back" bindtap="onBack">
+        <van-icon name="arrow-left" size="44rpx" color="#fff" />
+      </view>
+      <text class="nav-title">手动录入车牌号</text>
+    </view>
+  </view>
+    
+    <!-- 顶部标题 -->
+    <view class="header-section">
+      <text class="header-subtitle" wx:if="{{spaceNumber}}">车位：{{spaceNumber}}</text>
+    </view>
+  </view>
+
+  <!-- 内容区域 -->
+  <view class="content-section">
+    <!-- 车牌预览 -->
+    <view class="preview-section">
+      <text class="preview-label">车牌预览</text>
+      <view class="plate-preview">
+        <text class="plate-text {{province ? '' : 'placeholder'}}">{{province || '省'}}</text>
+        <text class="plate-text {{city ? '' : 'placeholder'}}">{{city || '市'}}</text>
+        <text class="plate-text {{number ? '' : 'placeholder'}}">{{number || '号码'}}</text>
+      </view>
+    </view>
+
+    <!-- 输入模块 -->
+    <view class="input-modules">
+      <!-- 省份选择 -->
+      <view class="input-module" bindtap="onShowProvincePicker">
+        <text class="module-label">省份</text>
+        <view class="module-value {{province ? '' : 'empty'}}">
+          <text>{{province || '请选择'}}</text>
+          <van-icon name="arrow" size="32rpx" color="#ccc" />
+        </view>
+      </view>
+
+      <!-- 城市字母选择 -->
+      <view class="input-module" bindtap="onShowCityPicker">
+        <text class="module-label">城市</text>
+        <view class="module-value {{city ? '' : 'empty'}}">
+          <text>{{city || '请选择'}}</text>
+          <van-icon name="arrow" size="32rpx" color="#ccc" />
+        </view>
+      </view>
+
+      <!-- 车牌号码输入 -->
+      <view class="input-module" bindtap="onShowKeyboard">
+        <text class="module-label">号码</text>
+        <view class="module-value {{number ? '' : 'empty'}}">
+          <text>{{number || '请输入'}}</text>
+          <van-icon name="arrow" size="32rpx" color="#ccc" />
+        </view>
+      </view>
+    </view>
+
+  </view>
+</view>
+
+<!-- 底部确认按钮 - 放在最外层确保fixed定位正确 -->
+<view class="bottom-section">
+  <view class="confirm-btn {{province && city && number.length >= 5 ? 'active' : ''}}" bindtap="onConfirm">
+    <text>确认</text>
+  </view>
+</view>
+
+<!-- 省份选择器弹窗 -->
+<van-popup
+  show="{{showProvincePicker}}"
+  position="bottom"
+  round
+  bind:close="onCloseProvincePicker"
+  custom-class="picker-popup"
+>
+  <view class="picker-header">
+    <text class="picker-title">选择省份</text>
+    <view class="picker-close" bindtap="onCloseProvincePicker">
+      <van-icon name="cross" size="40rpx" color="#999" />
+    </view>
+  </view>
+  <view class="picker-content">
+    <view class="province-grid">
+      <view 
+        class="province-item {{province === item ? 'active' : ''}}"
+        wx:for="{{provinces}}"
+        wx:key="*this"
+        bindtap="onSelectProvince"
+        data-province="{{item}}"
+      >
+        {{item}}
+      </view>
+    </view>
+  </view>
+</van-popup>
+
+<!-- 城市字母选择器弹窗 -->
+<van-popup
+  show="{{showCityPicker}}"
+  position="bottom"
+  round
+  bind:close="onCloseCityPicker"
+  custom-class="picker-popup"
+>
+  <view class="picker-header">
+    <text class="picker-title">选择城市</text>
+    <view class="picker-close" bindtap="onCloseCityPicker">
+      <van-icon name="cross" size="40rpx" color="#999" />
+    </view>
+  </view>
+  <view class="picker-content">
+    <view class="city-grid">
+      <view 
+        class="city-item {{city === item ? 'active' : ''}}"
+        wx:for="{{cityLetters}}"
+        wx:key="*this"
+        bindtap="onSelectCity"
+        data-city="{{item}}"
+      >
+        {{item}}
+      </view>
+    </view>
+  </view>
+</van-popup>
+
+<!-- 自定义键盘弹窗 -->
+<van-popup
+  show="{{showKeyboard}}"
+  position="bottom"
+  bind:close="onCloseKeyboard"
+  custom-class="keyboard-popup"
+  close-on-click-overlay="{{false}}"
+>
+  <view class="keyboard-header">
+    <text class="keyboard-title">输入车牌号码</text>
+    <view class="keyboard-close" bindtap="onCloseKeyboard">
+      <text>完成</text>
+    </view>
+  </view>
+  <view class="keyboard-content">
+    <view class="keyboard-row" wx:for="{{keyboardKeys}}" wx:key="index" wx:for-index="rowIndex">
+      <view 
+        class="key-item {{item === '删除' ? 'delete-key' : ''}} {{item === '完成' ? 'done-key' : ''}}"
+        wx:for="{{item}}"
+        wx:key="*this"
+        bindtap="onKeyTap"
+        data-key="{{item}}"
+      >
+        <text wx:if="{{item !== '删除' && item !== '完成'}}">{{item}}</text>
+        <van-icon wx:if="{{item === '删除'}}" name="delete-o" size="36rpx" color="#333" />
+        <text wx:if="{{item === '完成'}}">完成</text>
+      </view>
+    </view>
+  </view>
+</van-popup>
+
+<van-toast id="van-toast" />

@@ -1,0 +1,21 @@
+{
+  "name": "parking-inspection-miniprogram",
+  "version": "1.0.0",
+  "description": "智慧停车巡检系统微信小程序",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "parking",
+    "inspection",
+    "miniprogram",
+    "wechat"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@babel/runtime": "^7.29.7",
+    "@vant/weapp": "^1.11.7"
+  }
+}

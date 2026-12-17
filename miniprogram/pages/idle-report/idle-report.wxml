@@ -1,0 +1,158 @@
+<!-- 闲置上报页面：巡检员发现车位空置时提交 -->
+<view class="container {{showDatePicker ? 'page-lock' : ''}}">
+  <!-- 顶部导航 -->
+    <view class="nav-fixed-wrap">
+<view class="status-bar"></view>
+  <view class="custom-nav">
+    <view class="nav-back" bindtap="onBack">
+      <van-icon name="arrow-left" size="44rpx" color="#333" />
+    </view>
+    <text class="nav-title">车位闲置上报</text>
+    <view class="nav-placeholder"></view>
+  </view>
+  </view>
+  <view class="nav-spacer"></view>
+
+  <!-- 表单区：平铺铺满页面，不用卡片/边框包裹 -->
+  <view class="form-panel">
+    <!-- 车位选择 -->
+    <view class="form-item">
+      <text class="form-label">车位编号 <text class="required">*</text></text>
+      <van-cell
+        title="{{spaceLabel || '请选择车位'}}"
+        is-link
+        custom-class="input-round"
+        bind:click="onPickSpace"
+      />
+    </view>
+
+    <!-- 起止日期 -->
+    <view class="form-item">
+      <text class="form-label">起始日期 <text class="required">*</text></text>
+      <van-cell
+        title="{{startDate || '请选择起始日期'}}"
+        is-link
+        custom-class="input-round"
+        data-field="start_date"
+        bind:click="onPickDate"
+      />
+      <view class="quick-row">
+        <view
+          wx:for="{{quickStarts}}"
+          wx:key="date"
+          class="quick-chip {{startDate === item.date ? 'quick-chip--active' : ''}}"
+          hover-class="quick-chip--hover"
+          hover-stay-time="80"
+          data-field="start_date"
+          data-date="{{item.date}}"
+          bindtap="onQuickPickDate"
+        >{{item.label}}</view>
+      </view>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">结束日期 <text class="required">*</text></text>
+      <van-cell
+        title="{{endDate || '请选择结束日期'}}"
+        is-link
+        custom-class="input-round"
+        data-field="end_date"
+        bind:click="onPickDate"
+      />
+      <view class="quick-row">
+        <view
+          wx:for="{{quickEnds}}"
+          wx:key="date"
+          class="quick-chip {{endDate === item.date ? 'quick-chip--active' : ''}}"
+          hover-class="quick-chip--hover"
+          hover-stay-time="80"
+          data-field="end_date"
+          data-date="{{item.date}}"
+          bindtap="onQuickPickDate"
+        >{{item.label}}</view>
+      </view>
+    </view>
+
+    <!-- 闲置原因 -->
+    <view class="form-item">
+      <text class="form-label">闲置原因 <text class="optional">（选填）</text></text>
+      <van-field
+        custom-class="input-round"
+        value="{{reason}}"
+        placeholder="如：连续多日未见车辆停放"
+        bind:change="onReasonChange"
+      />
+    </view>
+
+    <!-- 上报依据 -->
+    <view class="form-item">
+      <text class="form-label">上报依据 <text class="optional">（选填）</text></text>
+      <van-field
+        custom-class="input-round"
+        value="{{evidence}}"
+        placeholder="如：连续5天未见租户车辆"
+        bind:change="onEvidenceChange"
+      />
+    </view>
+  </view>
+
+  <!-- 提交按钮 -->
+  <view class="submit-section">
+    <van-button
+      type="info"
+      block
+      loading="{{submitting}}"
+      disabled="{{!canSubmit}}"
+      custom-class="btn-submit"
+      bind:click="onSubmit"
+    >
+      提交申报
+    </van-button>
+  </view>
+</view>
+
+<!-- 日期选择器：原生 picker-view 自建三列，不再依赖 Vant datetime-picker
+     （Vant 选择器依赖构建产物与样式穿透，真机连续两轮渲染不出工具栏）。 -->
+<van-popup
+  show="{{showDatePicker}}"
+  position="bottom"
+  round
+  lock-scroll="{{true}}"
+  bind:close="onCloseDatePicker"
+  custom-class="date-picker-popup"
+>
+  <!-- catch:touchmove 阻断滚动穿透：手指在弹层上滑动时事件被这里拦下，
+       不会冒泡到背后的页面，背后的页面就不会跟着滚。 -->
+  <view class="dp-shell" catch:touchmove="noop">
+    <view class="dp-toolbar">
+      <view
+        class="dp-toolbar__btn dp-toolbar__btn--cancel"
+        hover-class="dp-toolbar__btn--hover"
+        bindtap="onCloseDatePicker"
+      >取消</view>
+      <view class="dp-toolbar__title">{{pickerTitle}}</view>
+      <view
+        class="dp-toolbar__btn dp-toolbar__btn--confirm"
+        hover-class="dp-toolbar__btn--hover"
+        bindtap="onPickerConfirm"
+      >确定</view>
+    </view>
+    <view class="dp-preview">当前选中 <text class="dp-preview__value">{{pickerPreview}}</text></view>
+    <picker-view
+      class="dp-picker"
+      value="{{pickerIndexes}}"
+      indicator-style="height: 88rpx;"
+      bind:change="onPickerViewChange"
+    >
+      <picker-view-column>
+        <view class="dp-col-item" wx:for="{{pickerYears}}" wx:key="*this">{{item}}年</view>
+      </picker-view-column>
+      <picker-view-column>
+        <view class="dp-col-item" wx:for="{{pickerMonths}}" wx:key="*this">{{item}}月</view>
+      </picker-view-column>
+      <picker-view-column>
+        <view class="dp-col-item" wx:for="{{pickerDays}}" wx:key="*this">{{item}}日</view>
+      </picker-view-column>
+    </picker-view>
+  </view>
+</van-popup>

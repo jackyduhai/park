@@ -1,0 +1,362 @@
+<!-- 拍照识别页 WXML - 使用相机拍摄车牌照片，进行OCR识别 -->
+<view class="container">
+  <!-- 顶部蓝色区域 -->
+    <view class="nav-spacer"></view>
+<view class="top-section">
+    <!-- 状态栏占位（刘海屏适配） -->
+      <view class="nav-fixed-wrap nav-fixed-wrap--brand">
+<view class="status-bar"></view>
+    
+    <!-- 自定义导航栏 -->
+    <view class="custom-nav">
+      <view class="nav-back" bindtap="onBack">
+        <van-icon name="arrow-left" size="44rpx" color="#fff" />
+      </view>
+      <text class="nav-title">巡检 - {{spaceNumber || '未选择'}}</text>
+    </view>
+  </view>
+
+    <!-- 顶部车位信息 -->
+    <view class="header-section">
+      <view class="space-info">
+        <text class="space-label">当前车位</text>
+        <text class="space-number">{{spaceNumber || '未选择'}}</text>
+      </view>
+      <view class="area-info" wx:if="{{areaName}}">
+        <text class="area-label">{{areaName}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 正常拍照模式 - 相机区域 -->
+  <view class="camera-section" wx:if="{{!photoUrl && !isManualInput}}">
+    <!-- 相机加载提示 -->
+    <view class="camera-loading" wx:if="{{!cameraReady}}">
+      <van-loading type="spinner" size="60rpx" color="#fff" />
+      <text class="loading-text">正在启动相机...</text>
+    </view>
+    <camera
+      class="camera-view {{cameraReady ? 'ready' : ''}}"
+      device-position="{{cameraPosition}}"
+      flash="{{flashMode}}"
+      resolution="high"
+      frame-size="large"
+      binderror="onCameraError"
+      bindinitdone="onCameraInitDone"
+    >
+      <!-- 取景框边框 -->
+      <view class="camera-frame">
+        <view class="frame-corner frame-tl"></view>
+        <view class="frame-corner frame-tr"></view>
+        <view class="frame-corner frame-bl"></view>
+        <view class="frame-corner frame-br"></view>
+        <text class="frame-tips">请将车牌放入框内</text>
+      </view>
+    </camera>
+
+    <!-- 底部操作按钮 - 悬浮在相机上 -->
+    <view class="camera-controls">
+      <!-- 拍照按钮 -->
+      <view class="capture-btn" bindtap="onTakePhoto">
+        <view class="capture-btn-inner"></view>
+      </view>
+      <text class="capture-text">点击拍照</text>
+
+      <!-- 手动录入按钮 -->
+      <view class="manual-btn" bindtap="onManualInput">
+        <text>手动录入车牌号</text>
+      </view>
+
+      <!-- 相册选择 -->
+      <view class="album-btn" bindtap="onChooseImage">
+        <van-icon name="photo-o" size="40rpx" color="rgba(255,255,255,0.8)" />
+        <text>从相册选择</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 手动录入模式 - 分步流程：先输入车牌，再拍照 -->
+  <view class="preview-section manual-input-section" wx:if="{{!photoUrl && recognizedPlate && isManualInput}}">
+    <!-- 拍照区域 -->
+    <view class="manual-photo-area">
+      <!-- 未拍照状态 - 显示拍照按钮 -->
+      <view class="manual-photo-placeholder" wx:if="{{!manualPhotoUrl && !showManualCamera}}">
+        <view class="placeholder-icon" bindtap="onShowManualCamera">
+          <van-icon name="photograph" size="80rpx" color="#1989fa" />
+        </view>
+        <text class="placeholder-title">拍摄现场照片</text>
+        <text class="placeholder-desc">请点击上方按钮拍照存档</text>
+      </view>
+
+      <!-- 相机拍照状态 -->
+      <view class="manual-camera-wrapper" wx:if="{{showManualCamera && !manualPhotoUrl}}">
+        <camera
+          class="manual-camera-active"
+          device-position="back"
+          flash="off"
+          resolution="high"
+          frame-size="large"
+          binderror="onCameraError"
+          bindinitdone="onCameraInitDone"
+        />
+        <view class="manual-camera-overlay">
+          <text class="overlay-tips">点击按钮拍照</text>
+          <view class="capture-btn" bindtap="onTakeManualPhoto">
+            <view class="capture-btn-inner"></view>
+          </view>
+          <view class="cancel-photo-btn" bindtap="onHideManualCamera">
+            <text>取消</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 已拍照片预览 -->
+      <view class="manual-photo-preview" wx:if="{{manualPhotoUrl}}">
+        <!-- 图片加载失败提示 -->
+        <view wx:if="{{manualPhotoError}}" class="photo-error-overlay">
+          <van-icon name="warning-o" size="60rpx" color="#fff" />
+          <text class="error-text">图片加载失败</text>
+          <view class="retry-btn" bindtap="onRetakeManualPhoto">
+            <text>重新拍摄</text>
+          </view>
+        </view>
+        
+        <!-- 预览图片 -->
+        <image 
+          wx:if="{{!manualPhotoError && manualPhotoUrl}}"
+          class="preview-img" 
+          src="{{manualPhotoUrl}}" 
+          mode="aspectFit" 
+          bindtap="onPreviewManualPhoto"
+          binderror="onManualPhotoError"
+          bindload="onManualPhotoLoad"
+        />
+        
+        <!-- 重拍按钮移到底部 -->
+        <view class="manual-retake-bar" bindtap="onRetakeManualPhoto">
+          <van-icon name="replay" size="32rpx" color="#666" />
+          <text>重新拍摄</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 识别结果区域 -->
+    <view class="result-section">
+      <!-- 车牌号分段式输入 -->
+      <view class="plate-input-section">
+        <text class="input-label">车牌号</text>
+        <view class="plate-segment-container" bindtap="onShowSegmentInput">
+          <view class="plate-segment {{plateSegments.province ? '' : 'placeholder'}}">
+            {{plateSegments.province || '省'}}
+          </view>
+          <view class="plate-segment {{plateSegments.city ? '' : 'placeholder'}}">
+            {{plateSegments.city || '市'}}
+          </view>
+          <view class="plate-segment number-segment {{plateSegments.number ? '' : 'placeholder'}}">
+            {{plateSegments.number || '号码'}}
+          </view>
+        </view>
+        <view class="input-tips">点击上方输入或修改车牌</view>
+      </view>
+
+      <!-- 错配警告 -->
+      <view class="mismatch-warning" wx:if="{{showMismatchWarning}}">
+        <van-icon name="warning" size="40rpx" color="#ee0a24" />
+        <text>{{mismatchMessage}}</text>
+      </view>
+    </view>
+
+    <!-- 底部操作按钮 -->
+    <view class="action-section">
+      <view class="action-btn cancel-btn" bindtap="onCancel">
+        <text>取消</text>
+      </view>
+      <view class="action-btn confirm-btn {{isSubmitting ? 'loading' : ''}}" bindtap="onSubmit" data-debug="submit-btn">
+        <text wx:if="{{!isSubmitting}}">确认提交</text>
+        <van-loading wx:if="{{isSubmitting}}" type="spinner" size="36rpx" color="#fff" />
+      </view>
+    </view>
+  </view>
+
+  <!-- 拍照后预览（正常模式） -->
+  <view class="preview-section" wx:elif="{{photoUrl}}">
+    <!-- 预览图 -->
+    <view class="preview-image-container">
+      <!-- 图片加载失败提示 -->
+      <view wx:if="{{photoError}}" class="photo-error-overlay">
+        <van-icon name="warning-o" size="60rpx" color="#fff" />
+        <text class="error-text">图片加载失败</text>
+        <view class="retry-btn" bindtap="onRetakePhoto">
+          <text>重新拍摄</text>
+        </view>
+      </view>
+      
+      <!-- 预览图片 -->
+      <image 
+        wx:if="{{!photoError && photoUrl}}"
+        class="preview-image" 
+        src="{{photoUrl}}" 
+        mode="aspectFit"
+        bindload="onPhotoLoad"
+        binderror="onPhotoError"
+      />
+      
+      <!-- 重拍按钮 - 放在底部 -->
+      <view class="retake-bar" bindtap="onRetakePhoto">
+        <van-icon name="replay" size="32rpx" color="#666" />
+        <text>重新拍摄</text>
+      </view>
+    </view>
+
+    <!-- 识别结果区域 -->
+    <view class="result-section">
+      <!-- 识别中 -->
+      <view class="recognizing" wx:if="{{isRecognizing}}">
+        <van-loading type="spinner" size="48rpx" color="#1989fa" />
+        <text class="recognizing-text">正在识别车牌...</text>
+      </view>
+
+      <!-- 识别失败提示 -->
+      <view class="recognize-error" wx:if="{{recognizeError && !isRecognizing}}">
+        <van-icon name="warning-o" size="60rpx" color="#ff976a" />
+        <text class="error-text">未识别到车牌号</text>
+        <text class="error-subtext">请重新拍摄或手动输入</text>
+        <view class="retake-action-btn" bindtap="onRetakePhoto">
+          <van-icon name="replay" size="32rpx" color="#fff" />
+          <text>重新拍摄</text>
+        </view>
+      </view>
+
+      <!-- 车牌号分段式输入 -->
+      <view class="plate-input-section">
+        <text class="input-label">车牌号</text>
+        <view class="plate-segment-container" bindtap="onShowSegmentInput">
+          <view class="plate-segment {{plateSegments.province ? '' : 'placeholder'}}">
+            {{plateSegments.province || '省'}}
+          </view>
+          <view class="plate-segment {{plateSegments.city ? '' : 'placeholder'}}">
+            {{plateSegments.city || '市'}}
+          </view>
+          <view class="plate-segment number-segment {{plateSegments.number ? '' : 'placeholder'}}">
+            {{plateSegments.number || '号码'}}
+          </view>
+        </view>
+        <view class="input-tips">点击上方输入或修改车牌</view>
+      </view>
+
+      <!-- 错配警告 -->
+      <view class="mismatch-warning" wx:if="{{showMismatchWarning}}">
+        <van-icon name="warning" size="40rpx" color="#ee0a24" />
+        <text>{{mismatchMessage}}</text>
+      </view>
+    </view>
+
+    <!-- 底部操作按钮 -->
+    <view class="action-section">
+      <view class="action-btn cancel-btn" bindtap="onCancel">
+        <text>取消</text>
+      </view>
+      <view class="action-btn confirm-btn {{isSubmitting ? 'loading' : ''}}" bindtap="onSubmit" data-debug="submit-btn">
+        <text wx:if="{{!isSubmitting}}">确认提交</text>
+        <van-loading wx:if="{{isSubmitting}}" type="spinner" size="36rpx" color="#fff" />
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- ==================== 分段式车牌输入弹窗 ==================== -->
+
+<!-- 省份选择器 -->
+<van-popup
+  show="{{showProvincePicker}}"
+  position="bottom"
+  round
+  bind:close="onCloseProvincePicker"
+  custom-class="picker-popup"
+>
+  <view class="picker-header">
+    <text class="picker-title">选择省份</text>
+    <view class="picker-close" bindtap="onCloseProvincePicker">
+      <van-icon name="cross" size="40rpx" color="#999" />
+    </view>
+  </view>
+  <view class="picker-content">
+    <view class="province-grid">
+      <view 
+        class="province-item {{plateSegments.province === item ? 'active' : ''}}"
+        wx:for="{{provinces}}"
+        wx:key="*this"
+        bindtap="onSelectProvince"
+        data-province="{{item}}"
+      >
+        {{item}}
+      </view>
+    </view>
+  </view>
+</van-popup>
+
+<!-- 城市字母选择器 -->
+<van-popup
+  show="{{showCityPicker}}"
+  position="bottom"
+  round
+  bind:close="onCloseCityPicker"
+  custom-class="picker-popup"
+>
+  <view class="picker-header">
+    <text class="picker-title">选择城市</text>
+    <view class="picker-close" bindtap="onCloseCityPicker">
+      <van-icon name="cross" size="40rpx" color="#999" />
+    </view>
+  </view>
+  <view class="picker-content">
+    <view class="city-grid">
+      <view 
+        class="city-item {{plateSegments.city === item ? 'active' : ''}}"
+        wx:for="{{cityLetters}}"
+        wx:key="*this"
+        bindtap="onSelectCity"
+        data-city="{{item}}"
+      >
+        {{item}}
+      </view>
+    </view>
+  </view>
+</van-popup>
+
+<!-- 号码键盘 -->
+<van-popup
+  show="{{showNumberKeyboard}}"
+  position="bottom"
+  round
+  bind:close="onCloseNumberKeyboard"
+  custom-class="keyboard-popup"
+>
+  <view class="keyboard-header">
+    <text class="keyboard-title">输入车牌号码</text>
+    <view class="keyboard-close" bindtap="onCloseNumberKeyboard">
+      <text>完成</text>
+    </view>
+  </view>
+  <view class="keyboard-preview">
+    <view class="preview-plate">{{plateSegments.province}}{{plateSegments.city}}{{plateSegments.number}}</view>
+  </view>
+  <view class="keyboard-content">
+    <view class="keyboard-row" wx:for="{{numberKeys}}" wx:key="index" wx:for-item="row">
+      <view 
+        class="key-item {{item === '删除' ? 'delete-key' : ''}} {{item === '完成' ? 'done-key' : ''}}"
+        wx:for="{{row}}"
+        wx:key="*this"
+        bindtap="onInputNumber"
+        data-key="{{item}}"
+      >
+        <text wx:if="{{item !== '删除' && item !== '完成'}}">{{item}}</text>
+        <van-icon wx:if="{{item === '删除'}}" name="delete-o" size="36rpx" color="#333" />
+        <text wx:if="{{item === '完成'}}">完成</text>
+      </view>
+    </view>
+  </view>
+</van-popup>
+
+<van-toast id="van-toast" />
+<van-dialog id="van-dialog" />

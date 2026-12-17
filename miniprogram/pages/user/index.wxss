@@ -1,0 +1,847 @@
+/* 车主首页样式 */
+/* 页面根容器 */
+.owner-container {
+  min-height: 100vh;
+  background: #f5f5f5;
+  /* 增加底部padding，避免内容被自定义tabBar遮挡 */
+  padding-bottom: 160rpx;
+}
+
+/* ==================== 顶部蓝色区域（包含状态栏、用户信息） ==================== */
+.top-section {
+  background: linear-gradient(135deg, #1989fa 0%, #39b9fa 100%);
+  padding-bottom: 40rpx;
+}
+
+/* 状态栏占位（刘海屏适配） */
+.status-bar {
+  height: 44px;
+  min-height: 44px;
+}
+
+/* ==================== 顶部用户信息区域 - 简洁版 ==================== */
+.user-header {
+  padding: 60rpx 32rpx 40rpx;
+}
+
+.user-info-card {
+  display: flex;
+  align-items: center;
+}
+
+/* 头像区域 */
+.avatar-wrapper {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 60rpx;
+  background: #ffffff;
+  padding: 4rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.user-avatar {
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 56rpx;
+}
+
+/* 用户信息 */
+.user-info {
+  margin-left: 32rpx;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.user-name {
+  font-size: 44rpx;
+  font-weight: 600;
+  color: #ffffff;
+  margin-bottom: 12rpx;
+}
+
+.user-phone {
+  font-size: 30rpx;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* ==================== 巡检员功能列表 ==================== */
+.inspector-menu-list {
+  margin: 32rpx 32rpx 30rpx;
+  background: #ffffff;
+  border-radius: var(--radius-card);
+  box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.08);
+}
+
+.menu-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 32rpx;
+  border-bottom: 2rpx solid #ebedf0;
+}
+
+.menu-list-item:last-child {
+  border-bottom: none;
+}
+
+.menu-list-item:active {
+  background: #f8f9fa;
+}
+
+.menu-list-left {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.menu-list-text {
+  font-size: 32rpx;
+  color: #323233;
+  font-weight: 600;
+}
+
+/* ==================== 区块标题 ==================== */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 40rpx 30rpx 24rpx;
+  margin-top: 8rpx;
+}
+
+.section-title-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.section-icon {
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(25, 137, 250, 0.1);
+  border-radius: 12rpx;
+}
+
+.section-title {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #323233;
+}
+
+.lease-count {
+  font-size: 28rpx;
+  color: #646566;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+/* 「我的申报」入口：做成可点击的入口形态（浅蓝底 + 描边 + 右箭头），
+   并作为红点的定位锚点 */
+.link-reports {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 8rpx 20rpx;
+  background: #eef5ff;
+  border: 2rpx solid #bcdcff;
+  border-radius: 999rpx;
+  text-decoration: none;
+}
+
+.link-reports-text {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1989fa;
+  line-height: 1.4;
+}
+
+/* 未查看的申报变更：红点加白色描边，在浅蓝底上依然醒目 */
+.notice-dot {
+  position: absolute;
+  top: -6rpx;
+  right: -6rpx;
+  width: 16rpx;
+  height: 16rpx;
+  background: #ee0a24;
+  border: 3rpx solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 2rpx 8rpx rgba(238, 10, 36, 0.35);
+}
+
+.link-hover {
+  opacity: 0.7;
+}
+
+/* ==================== 租赁车位列表 ==================== */
+.lease-list {
+  padding: 0 30rpx;
+}
+
+/* 租赁卡片 */
+.lease-card {
+  background: #ffffff;
+  border-radius: var(--radius-card);
+  padding: 32rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
+  transition: all 0.2s;
+}
+
+.lease-card:active {
+  transform: translateY(-4rpx);
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.1);
+}
+
+/* 卡片头部 - 车位信息和状态 */
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.space-info-main {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.space-text {
+  font-size: 36rpx;
+  color: #323233;
+  font-weight: 600;
+}
+
+.header-badges {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+/* 闲置申报状态徽标：pending=待审核（橙）/ approved=闲置中（绿） */
+.idle-badge {
+  padding: 6rpx 16rpx;
+  border-radius: var(--radius-pill);
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.idle-badge-pending {
+  color: #ff976a;
+  background: #fff7f0;
+  border: 2rpx solid #ffd8b3;
+}
+
+.idle-badge-active {
+  color: #07c160;
+  background: #f0fff6;
+  border: 2rpx solid #b7f0cd;
+}
+
+.status-badge {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.status-dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+}
+
+.status-dot.status-normal {
+  background: #07c160;
+}
+
+.status-dot.status-expiring {
+  background: #ff976a;
+}
+
+.status-dot.status-expired {
+  background: #ee0a24;
+}
+
+.status-text {
+  font-size: 28rpx;
+  color: #646566;
+  font-weight: 600;
+}
+
+/* 卡片主体 - 车牌号和剩余天数 */
+.card-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24rpx;
+}
+
+/* 额度卡片（业务核心：签约天数 / 已使用 / 可用天数）
+   三个数据一排等分、各自居中，两列之间用细竖线分隔。
+   底色与记录块、按钮统一为同一淡蓝（--block-bg），避免深浅不一。
+   数字统一 40rpx（与卡片标题「X区-00N」同级，比 24rpx 的标签明显醒目）。 */
+.fee-card {
+  background: #f2f7fd;
+  border-radius: var(--radius-md);
+  padding: 24rpx;
+  margin-bottom: 24rpx;
+}
+
+/* 三列数据一排：等分 + 各自居中（这张卡片已是最后一个元素，无需底部间距） */
+.fee-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fee-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.fee-label {
+  font-size: 24rpx;
+  color: #646566;
+  line-height: 1.3;
+  margin-bottom: 8rpx;
+}
+
+.fee-value {
+  font-size: 44rpx;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: #323233;
+  line-height: 1.2;
+}
+
+/* 可用天数：与另两列统一为中性深灰，不再用绿色（绿色在本页已被状态点占用，重复强调反而杂）。
+   仅保留「即将到期 / 已到期」两档警示色，避免临期信息被抹掉。 */
+.key-value.normal {
+  color: #323233;
+}
+
+.key-value.expiring {
+  color: #ff976a;
+}
+
+.key-value.expired {
+  color: #ee0a24;
+}
+
+.fee-divider {
+  width: 1rpx;
+  height: 64rpx;
+  background: #e8ecf0;
+  margin: 0 8rpx;
+}
+
+/* 最近 7 天停车记录 */
+.recent-records {
+  /* 与额度卡片、按钮统一为同一淡蓝；早前的 #eaf3fe 明显偏深，会造成块与块之间深浅不一 */
+  background: #f2f7fd;
+  border-radius: var(--radius-md);
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+}
+.recent-records-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+.recent-records-title {
+  font-size: 28rpx;
+  color: #323233;
+  font-weight: 600;
+}
+.recent-records-link {
+  font-size: 24rpx;
+  color: #1989fa;
+}
+.recent-records-empty, .recent-records-loading {
+  font-size: 24rpx;
+  color: #646566;
+  text-align: center;
+  padding: 16rpx 0;
+}
+.recent-day {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8rpx 0;
+  font-size: 24rpx;
+}
+.recent-day-date {
+  color: #646566;
+  /* 日期标签改成带年份的 2026/9/12 后变长，不能再写死 80rpx（会折行）；
+     宽度交给内容，并禁止被右侧车牌挤压 */
+  width: auto;
+  flex-shrink: 0;
+}
+.recent-day-info {
+  flex: 1;
+  text-align: right;
+}
+.recent-day-plate {
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+  font-size: 24rpx;
+}
+.plate-tenant {
+  /* 记录块底色已统一为淡蓝（较白底只深一点），标签改用比块底深一档的蓝，才看得出标签边界 */
+  background: #e3eefc;
+  color: #1989fa;
+}
+.plate-temp {
+  background: #fff7e6;
+  color: #fa8c16;
+}
+.recent-day-empty {
+  color: #9aa4b2;
+  font-size: 24rpx;
+}
+
+/* 闲置申报弹窗样式
+   布局：头部说明固定 + 表单区 scroll-view 独立滚动 + 底部按钮常驻。
+   不再用「整个内容区 overflow-y:auto」：真机上提交按钮藏在滚动区深处，
+   老年用户根本想不到要去滚，眼里就是「没有提交按钮」。 */
+.leave-popup-content {
+  display: flex;
+  flex-direction: column;
+  /* 必须是确定高度：scroll-view 在 max-height 的弹性容器里拿不到约束，
+     内容超高时不会内部滚动，而是整块溢出叠到底部按钮上（工具/真机均如此） */
+  height: 75vh;
+  box-sizing: border-box;
+  padding: 32rpx 32rpx 0;
+}
+.leave-popup-header {
+  flex-shrink: 0;
+  padding-bottom: 24rpx;
+  border-bottom: 2rpx solid var(--color-divider);
+  margin-bottom: 32rpx;
+}
+/* 表单滚动区：flex:1 + min-height:0，在限高容器里拿到剩余高度并内部滚动 */
+.leave-popup-body {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.leave-popup-footer {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16rpx;
+  /* 白底遮断滚动区，任何情况下按钮区下方都不会透出表单文字 */
+  background: #ffffff;
+  padding: 24rpx 0 calc(24rpx + env(safe-area-inset-bottom));
+}
+.leave-popup-title {
+  font-size: var(--font-title);
+  font-weight: 600;
+  color: var(--text-color);
+  display: block;
+  margin-bottom: 20rpx;
+}
+
+/* 说明文案：主色浅底信息条（与首页区块图标底色同款蓝，不另加颜色） */
+.leave-popup-notice {
+  padding: 16rpx 20rpx;
+  background: rgba(25, 137, 250, 0.08);
+  border-radius: 12rpx;
+}
+
+.leave-popup-subtitle {
+  font-size: 24rpx;
+  color: var(--color-primary);
+  line-height: 1.5;
+}
+
+/* ==================== 申报表单排版 ==================== */
+/* 表单分组：统一的标签-控件垂直节奏 */
+.form-group {
+  margin-bottom: 36rpx;
+}
+
+.form-group--last {
+  margin-bottom: 8rpx;
+}
+
+.form-label {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  font-size: var(--font-body);
+  color: #646566;
+  font-weight: 600;
+  margin-bottom: 16rpx;
+}
+
+.form-required {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.form-optional {
+  color: #646566;
+  font-weight: 400;
+}
+
+/* 车位信息行：浅灰底圆角行，标签左、值右 */
+.space-info-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+  padding: 24rpx 24rpx;
+  background: #f8f9fa;
+  border-radius: 16rpx;
+  margin-bottom: 32rpx;
+}
+
+.space-info-label {
+  font-size: var(--font-body);
+  color: #646566;
+  flex-shrink: 0;
+}
+
+.space-info-value {
+  font-size: 32rpx;
+  color: var(--text-color);
+  font-weight: 600;
+}
+
+/* 日期选择单元格：描边圆角容器，与快捷胶囊同一套边框色 */
+.date-cell {
+  border: 2rpx solid var(--color-divider);
+  border-radius: 16rpx;
+  overflow: hidden;
+}
+
+/* 原因输入框：与日期单元格同款描边容器 */
+.reason-field {
+  border: 2rpx solid var(--color-divider);
+  border-radius: 16rpx;
+  overflow: hidden;
+}
+
+/* 日期快捷选择按钮（.quick-row / .quick-chip）与日期选择弹层（.date-picker-popup）
+   的样式已上提到 app.wxss 全局统一，此处不再重复定义。 */
+
+/* 旧的车牌/天数/到期日期样式保留兼容性 */
+/* 车牌号 - 无背景，白色字体改为深色字体 */
+.plate-number-wrapper {
+  display: flex;
+  align-items: center;
+}
+
+.plate-number {
+  font-size: 40rpx;
+  font-weight: 600;
+  color: #323233;
+  letter-spacing: 4rpx;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+}
+
+/* 到期日期 */
+.expiry-info {
+  display: flex;
+  align-items: center;
+  margin-bottom: 24rpx;
+  padding: 16rpx 20rpx;
+  background: #f8f9fa;
+  border-radius: 12rpx;
+}
+
+.expiry-label {
+  font-size: 28rpx;
+  color: #646566;
+}
+
+.expiry-date {
+  font-size: 30rpx;
+  color: #646566;
+  margin-left: 12rpx;
+}
+
+/* 卡片底部操作按钮：外层 .action-wrap 均分宽度，宿主节点与组件内按钮依次撑满
+   —— 宽度为什么要写在宿主节点上 ——
+   van-button 是小程序自定义组件，custom-class（.action-btn）作用在组件内部的 <button> 上；
+   而宿主节点的宽度由内容决定，只在组件内部写 width:100% 撑不开宿主节点，
+   表现就是「三枚按钮整体偏左、最右侧按钮离右边距明显大于左边距」。
+   所以宽度约束必须加在宿主节点的 class（.action-host）上。
+
+   —— 按钮尺寸 ——
+   Vant small 按钮默认高 30px、水平内边距仅 8px，直接用会让文字贴到边框上（显得挤）；
+   这里放大到 88rpx 高（约 44px，符合触控与老年人友好的最小点击区），
+   水平内边距给到 24rpx，让文字四周都有呼吸空间。
+   三枚等宽时单枚约 212rpx，文字 4 字约 120rpx + 两侧 48rpx 内边距仍在安全范围内，不会换行。 */
+.card-footer {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 32rpx;
+}
+
+.action-wrap {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+}
+
+/* 宿主节点：被外层均分，并撑满整个等分格 */
+.action-host {
+  flex: 1 1 auto;
+  width: 100%;
+}
+
+/* 组件内部按钮：填满宿主节点，并控制高度 / 字号 / 圆角 / 内边距 */
+/* 组件内部按钮：填满宿主节点，并控制尺寸与配色
+   —— 三枚按钮完全统一 ——
+   初版是三色描边（蓝/绿/蓝），零碎；中间版去掉了描边，但主操作改用了浅蓝底，
+   底部同时出现「浅灰 + 浅蓝」两种底色，整体仍不统一。
+   现方案：三枚按钮共用同一中性浅色底与同一文字色，强调色降为 0 种（只用中性色阶）。
+   禁用态（审核中 / 闲置中）由 Vant 自带的 opacity: .5 自动淡化，不再另造一套配色。 */
+.action-btn {
+  flex: 1 1 auto;
+  width: 100% !important;
+  height: 88rpx !important;
+  font-size: 28rpx !important;
+  border-radius: 16rpx !important;
+  padding: 0 24rpx !important;
+  white-space: nowrap;
+  /* 底色与额度卡片、记录块统一为同一淡蓝，卡片内不再出现第二种色块 */
+  background: #f2f7fd !important;
+  color: #4b5563 !important;
+  border: none !important;
+}
+
+/* ==================== 空状态 ==================== */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 120rpx 40rpx;
+}
+
+.empty-icon {
+  margin-bottom: 32rpx;
+}
+
+.empty-text {
+  font-size: 36rpx;
+  color: #646566;
+  margin-bottom: 16rpx;
+}
+
+.empty-subtext {
+  font-size: 28rpx;
+  color: #646566;
+  margin-bottom: 40rpx;
+}
+
+.contact-btn {
+  width: 280rpx !important;
+  height: 80rpx !important;
+  font-size: 32rpx !important;
+  border-radius: 16rpx !important;
+}
+
+/* ==================== 加载状态 ==================== */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 120rpx 40rpx;
+}
+
+.loading-text {
+  font-size: 30rpx;
+  color: #646566;
+  margin-top: 24rpx;
+}
+
+/* ==================== 响应式适配 ==================== */
+@media screen and (min-width: 768px) {
+  .lease-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 32rpx;
+  }
+
+  .lease-card {
+    margin-bottom: 0;
+  }
+}
+
+/* ==================== 无障碍辅助样式 ==================== */
+@media (prefers-contrast: high) {
+  .lease-card {
+    border: 2rpx solid #646566;
+  }
+
+  .action-btn {
+    border-width: 4rpx !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lease-card {
+    transition: none;
+  }
+}
+
+/* ==================== 巡检员设置区域 ==================== */
+.inspector-settings {
+  margin: 32rpx 32rpx 30rpx;
+  padding: 40rpx;
+  background: #ffffff;
+  border-radius: var(--radius-card);
+  box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.08);
+}
+
+.settings-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 32rpx 0;
+  border-bottom: 2rpx solid #ebedf0;
+}
+
+.settings-item:last-child {
+  border-bottom: none;
+}
+
+.settings-item:active {
+  background: #f8f9fa;
+}
+
+.settings-left {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.settings-text {
+  font-size: 32rpx;
+  color: #323233;
+  font-weight: 600;
+}
+
+/* ==================== 退出登录区域 ==================== */
+.logout-section {
+  margin: 32rpx;
+}
+
+.logout-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  padding: 32rpx;
+  background: #ffffff;
+  border-radius: var(--radius-card);
+  box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.08);
+}
+
+.logout-btn:active {
+  background: #f8f9fa;
+}
+
+.logout-text {
+  font-size: 32rpx;
+  color: #ee0a24;
+  font-weight: 600;
+}
+
+/* ==================== 设置弹窗样式 ==================== */
+.settings-popup {
+  max-height: 60vh;
+  min-height: 400rpx;
+  padding-bottom: calc(160rpx + constant(safe-area-inset-bottom));
+  padding-bottom: calc(160rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 32rpx;
+  border-bottom: 2rpx solid #ebedf0;
+}
+
+.popup-title {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #323233;
+}
+
+.settings-content {
+  padding: 0 32rpx 80rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 200rpx;
+}
+
+.setting-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 36rpx 0;
+  border-bottom: 2rpx solid #ebedf0;
+  box-sizing: border-box;
+  min-height: 120rpx;
+}
+
+.setting-item:last-child {
+  border-bottom: none;
+}
+
+.setting-item:active {
+  background: #f8f9fa;
+}
+
+.setting-info {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+  flex: 1;
+  min-width: 0;
+}
+
+.setting-label {
+  font-size: 34rpx;
+  color: #323233;
+  font-weight: 600;
+}
+
+.setting-desc {
+  font-size: 28rpx;
+  color: #646566;
+}

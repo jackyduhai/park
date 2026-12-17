@@ -1,0 +1,3 @@
+#!/bin/bash
+[ "${1:-}" = "-t" ] && { echo "nginx: [emerg] duplicate location \"/admin/index.html\""; exit 1; }
+exit 1

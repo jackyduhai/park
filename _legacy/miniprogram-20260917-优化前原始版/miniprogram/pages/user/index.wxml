@@ -1,0 +1,378 @@
+<!-- 车主首页 -->
+<!-- 展示车主信息和租赁车位列表 -->
+<view class="owner-container {{showLeaveDialog || showLeaveDatePicker ? 'page-lock' : ''}}">
+  <!-- 顶部蓝色区域（包含状态栏、用户信息） -->
+  <view class="top-section">
+    <!-- 状态栏占位（刘海屏适配） -->
+    <view class="status-bar"></view>
+
+    <!-- 顶部用户信息区域 - 简洁版 -->
+    <view class="user-header">
+      <view class="user-info-card">
+        <!-- 用户头像 -->
+        <view class="avatar-wrapper">
+          <image
+            class="user-avatar"
+            src="{{userInfo.avatar || '/images/tabbar/头像.png'}}"
+            mode="aspectFill"
+          />
+        </view>
+        <!-- 用户信息 - 显示完整手机号 -->
+        <view class="user-info">
+          <text class="user-name">{{userInfo.fullName || '车主用户'}}</text>
+          <text class="user-phone">{{userInfo.fullPhone || ''}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 巡检员功能列表 -->
+  <view class="inspector-menu-list" wx:if="{{userRole === 'inspector'}}">
+    <view class="menu-list">
+      <view class="menu-list-item" bindtap="onGoToAreas">
+        <view class="menu-list-left">
+          <van-icon name="search" size="40rpx" color="#999" />
+          <text class="menu-list-text">开始巡检</text>
+        </view>
+        <van-icon name="arrow" size="32rpx" color="#999" />
+      </view>
+      <view class="menu-list-item" bindtap="onGoToRecords">
+        <view class="menu-list-left">
+          <van-icon name="records-o" size="40rpx" color="#999" />
+          <text class="menu-list-text">巡检记录</text>
+        </view>
+        <van-icon name="arrow" size="32rpx" color="#999" />
+      </view>
+      <view class="menu-list-item" bindtap="onShowSettings">
+        <view class="menu-list-left">
+          <van-icon name="setting-o" size="40rpx" color="#999" />
+          <text class="menu-list-text">设置</text>
+        </view>
+        <van-icon name="arrow" size="32rpx" color="#999" />
+      </view>
+    </view>
+  </view>
+
+  <!-- 巡检员退出登录 -->
+  <view class="logout-section" wx:if="{{userRole === 'inspector'}}">
+    <view class="logout-btn" bindtap="onLogout">
+      <van-icon name="close-circle-o" size="32rpx" color="#ee0a24" />
+      <text class="logout-text">退出登录</text>
+    </view>
+  </view>
+
+  <!-- 车主租赁信息（仅车主显示） -->
+  <block wx:if="{{userRole !== 'inspector'}}">
+    <!-- 我的租赁标题区域 -->
+    <view class="section-header">
+      <view class="section-title-wrapper">
+        <view class="section-icon">
+          <van-icon name="label-o" size="32rpx" color="#1989fa" />
+        </view>
+        <text class="section-title">我的租赁</text>
+      </view>
+      <view class="header-actions">
+        <text class="lease-count" wx:if="{{leases.length > 0}}">共 {{leases.length}} 个车位</text>
+        <!-- 我的申报入口：做成明确的入口形态（浅蓝底 + 边框 + 右箭头），
+             有未查看的申报变更（审批通过/驳回、巡检员代报、管理员设置）时右上角亮红点 -->
+        <navigator
+          url="/pages/user/leave-requests/leave-requests"
+          class="link-reports"
+          hover-class="link-hover"
+        >
+          <van-icon name="records-o" size="28rpx" color="#1989fa" />
+          <text class="link-reports-text">我的申报</text>
+          <van-icon name="arrow" size="22rpx" color="#8ab4e8" />
+          <view class="notice-dot" wx:if="{{hasLeaveNotice}}"></view>
+        </navigator>
+      </view>
+    </view>
+
+    <!-- 租赁车位列表 -->
+    <view class="lease-list">
+      <block wx:if="{{leases.length > 0}}">
+        <view
+          class="lease-card"
+          wx:for="{{leases}}"
+          wx:key="id"
+          data-index="{{index}}"
+        >
+          <!-- 卡片头部：车位信息和状态 -->
+          <view class="card-header">
+            <view class="space-info-main">
+              <van-icon name="location-o" size="32rpx" color="#1989fa" />
+              <!-- space_no 已含区域前缀（如 C区-001），无需再拼 area -->
+              <text class="space-text">{{item.space_no}}</text>
+            </view>
+            <view class="header-badges">
+              <!-- 状态只表达一次：申报进行中优先展示申报状态，否则展示租约状态（S2 状态合并） -->
+              <view class="idle-badge {{item.idle_status === 'pending' ? 'idle-badge-pending' : 'idle-badge-active'}}" wx:if="{{item.idle_status}}">
+                <text>{{item.idle_status === 'pending' ? '已申报·待审核' : '闲置中'}}</text>
+              </view>
+              <view class="status-badge" wx:else>
+                <view class="status-dot status-{{item.status}}"></view>
+                <text class="status-text">{{item.statusText}}</text>
+              </view>
+            </view>
+          </view>
+
+          <!-- 费用 + 剩余天数 卡片（业务核心：多少天 / 多少额度）
+               三个数据一排展示（签约天数 / 已使用 / 可用天数）；
+               原先的使用进度条与百分比已移除，不再做百分比计算 -->
+          <view class="fee-card">
+            <view class="fee-row">
+              <view class="fee-item">
+                <text class="fee-label">签约天数</text>
+                <text class="fee-value">{{item.total_days}} 天</text>
+              </view>
+              <view class="fee-divider"></view>
+              <view class="fee-item">
+                <text class="fee-label">已使用</text>
+                <text class="fee-value">{{item.used_days}} 天</text>
+              </view>
+              <view class="fee-divider"></view>
+              <view class="fee-item">
+                <text class="fee-label">可用天数</text>
+                <text class="fee-value key-value {{item.status}}">{{item.remaining_days}} 天</text>
+              </view>
+            </view>
+          </view>
+
+          <!-- 最近 7 天每天停了什么车（业务核心：每日记录） -->
+          <view class="recent-records">
+            <view class="recent-records-header">
+              <text class="recent-records-title">最近 7 天停车记录</text>
+              <text class="recent-records-link" data-index="{{index}}" bind:tap="onViewRecords">查看全部 ›</text>
+            </view>
+            <view class="recent-records-list" wx:if="{{item.recentDays && item.recentDays.length > 0}}">
+              <view class="recent-day" wx:for="{{item.recentDays}}" wx:for-item="day" wx:key="date">
+                <text class="recent-day-date">{{day.dateLabel}}</text>
+                <view class="recent-day-info">
+                  <text class="recent-day-plate {{day.tenant ? 'plate-tenant' : day.temporary ? 'plate-temp' : 'plate-empty'}}" wx:if="{{day.tenant}}">{{day.tenant.plate_number_formatted || day.tenant.plate_number}}</text>
+                  <text class="recent-day-plate plate-temp" wx:elif="{{day.temporary}}">临时：{{day.temporary.plate_number_formatted || day.temporary.plate_number}}</text>
+                  <text class="recent-day-empty" wx:else>未停</text>
+                </view>
+              </view>
+            </view>
+            <view class="recent-records-empty" wx:elif="{{!item.recentLoading}}">近 7 天暂无记录</view>
+            <view class="recent-records-loading" wx:if="{{item.recentLoading}}">加载中...</view>
+          </view>
+
+          <!-- 卡片底部：操作按钮
+               每枚按钮外面包一层 .action-wrap 由外层均分宽度，内层按钮 width:100% 撑满。
+               直接给 van-button 加 flex:1 在真机上会被按钮自身的内容宽度吃掉，
+               表现为三枚按钮挤在左侧、右侧留一大片空白 -->
+          <view class="card-footer">
+            <view class="action-wrap">
+              <van-button
+                class="action-host"
+                size="small"
+                custom-class="action-btn"
+                data-index="{{index}}"
+                bind:click="onViewDetail"
+              >
+                查看详情
+              </van-button>
+            </view>
+            <!-- 「巡检记录」入口已并入上方记录块的「查看全部 ›」（两者原本绑定同一个 onViewRecords），底部只保留卡片级操作（S3 入口去重） -->
+            <view class="action-wrap" wx:if="{{item.status !== 'expired'}}">
+              <van-button
+                class="action-host"
+                size="small"
+                custom-class="action-btn"
+                data-index="{{index}}"
+                bind:click="onShowLeave"
+                disabled="{{!!item.idle_status}}"
+              >
+                {{item.idle_status === 'pending' ? '审核中' : item.idle_status === 'approved' ? '闲置中' : '闲置申报'}}
+              </van-button>
+            </view>
+          </view>
+        </view>
+      </block>
+
+      <!-- 空状态 -->
+      <view class="empty-state" wx:if="{{leases.length === 0 && !isLoading}}">
+        <view class="empty-icon">
+          <van-icon name="coupon-o" size="120rpx" color="#cccccc" />
+        </view>
+        <text class="empty-text">暂无租赁车位</text>
+        <text class="empty-subtext">请联系管理员添加车位绑定</text>
+        <van-button
+          type="info"
+          size="small"
+          custom-class="contact-btn"
+          bind:click="onContactAdmin"
+        >
+          联系管理员
+        </van-button>
+      </view>
+    </view>
+  </block>
+
+  <!-- 加载状态 -->
+  <view class="loading-state" wx:if="{{isLoading}}">
+    <van-loading type="spinner" color="#1989fa" size="48rpx" />
+    <text class="loading-text">加载中...</text>
+  </view>
+
+
+<!-- Toast提示组件 -->
+<van-toast id="van-toast" />
+
+<!-- 联系管理员弹窗 -->
+<van-dialog
+  id="contact-dialog"
+  title="联系管理员"
+  message="如有问题，请联系停车场管理处\n电话：024-12345678"
+  show-confirm-button
+  confirm-button-text="知道了"
+/>
+
+<!-- 设置弹窗 -->
+<van-popup
+  show="{{showSettings}}"
+  position="bottom"
+  round
+  custom-class="settings-popup"
+  bind:close="onCloseSettings"
+  wx:if="{{userRole === 'inspector'}}"
+>
+  <view class="popup-header">
+    <text class="popup-title">设置</text>
+    <van-icon name="cross" size="40rpx" color="#999" bind:click="onCloseSettings" />
+  </view>
+  <view class="settings-content">
+    <view class="setting-item" bind:tap="onResetPassword">
+      <view class="setting-info">
+        <text class="setting-label">重置密码</text>
+        <text class="setting-desc">修改您的登录密码</text>
+      </view>
+      <van-icon name="arrow" size="32rpx" color="#999" />
+    </view>
+  </view>
+</van-popup>
+
+</view>
+
+<!-- 闲置申报弹窗（车主端）：选日期 → 提交 → 管理员审批后自动生成临时出租。
+     放在根节点外面：弹层打开时根节点加 .page-lock（overflow:hidden）锁住背后页面，
+     弹层本身是 position:fixed，挂到根节点外可彻底排除被祖先裁剪的可能。 -->
+<van-popup
+  show="{{showLeaveDialog}}"
+  position="bottom"
+  round
+  closeable
+  lock-scroll="{{true}}"
+  bind:close="onCloseLeaveDialog"
+  custom-class="leave-popup"
+>
+  <view class="leave-popup-content">
+    <view class="leave-popup-header" catch:touchmove="noop">
+      <text class="leave-popup-title">车位闲置申报</text>
+      <view class="leave-popup-notice">
+        <text class="leave-popup-subtitle">选中的日期范围内车位将对外临时出租，期间不消耗您的使用额度</text>
+      </view>
+    </view>
+    <!-- 表单滚动区：scroll-view 原生滚动，真机稳定。
+         底部「取消/提交申报」在滚动区外常驻，不存在按钮被顶出屏幕的问题。 -->
+    <scroll-view class="leave-popup-body" scroll-y>
+      <!-- 车位信息行：space_no 已含区域前缀 -->
+      <view class="space-info-row">
+        <text class="space-info-label">申报车位</text>
+        <text class="space-info-value">{{leaveForm.spaceLabel || ''}}</text>
+      </view>
+      <view class="form-group">
+        <view class="form-label">
+          <text>起始日期</text>
+          <text class="form-required">*</text>
+        </view>
+        <van-cell title="{{leaveForm.start_date || '请选择起始日期'}}" is-link custom-class="date-cell" data-field="start_date" bind:click="onPickLeaveDate" />
+        <view class="quick-row">
+          <view
+            wx:for="{{leaveQuickStarts}}"
+            wx:key="date"
+            class="quick-chip {{leaveForm.start_date === item.date ? 'quick-chip--active' : ''}}"
+            hover-class="quick-chip--hover"
+            hover-stay-time="80"
+            data-field="start_date"
+            data-date="{{item.date}}"
+            bindtap="onQuickPickLeaveDate"
+          >{{item.label}}</view>
+        </view>
+      </view>
+      <view class="form-group">
+        <view class="form-label">
+          <text>结束日期</text>
+          <text class="form-required">*</text>
+        </view>
+        <van-cell title="{{leaveForm.end_date || '请选择结束日期'}}" is-link custom-class="date-cell" data-field="end_date" bind:click="onPickLeaveDate" />
+        <view class="quick-row">
+          <view
+            wx:for="{{leaveQuickEnds}}"
+            wx:key="date"
+            class="quick-chip {{leaveForm.end_date === item.date ? 'quick-chip--active' : ''}}"
+            hover-class="quick-chip--hover"
+            hover-stay-time="80"
+            data-field="end_date"
+            data-date="{{item.date}}"
+            bindtap="onQuickPickLeaveDate"
+          >{{item.label}}</view>
+        </view>
+      </view>
+      <view class="form-group form-group--last">
+        <view class="form-label"><text>原因</text><text class="form-optional">（选填）</text></view>
+        <van-field value="{{leaveForm.reason}}" placeholder="如：出差、装修、探亲等" custom-class="reason-field" bind:change="onLeaveReasonChange" />
+      </view>
+    </scroll-view>
+    <view class="leave-popup-footer" catch:touchmove="noop">
+      <van-button type="default" block custom-class="btn-submit" bind:click="onCloseLeaveDialog">取消</van-button>
+      <van-button type="info" block loading="{{leaveSubmitting}}" disabled="{{leaveSubmitting}}" custom-class="btn-submit" bind:click="onSubmitLeave">提交申报</van-button>
+    </view>
+  </view>
+</van-popup>
+
+<!-- 日期选择弹窗。
+     放在根节点外面：弹层打开时根节点会加 .page-lock（overflow:hidden）锁住背后页面，
+     弹层本身是 position:fixed，挂到根节点外可彻底排除被祖先裁剪的可能。 -->
+<van-popup
+  show="{{showLeaveDatePicker}}"
+  position="bottom"
+  round
+  lock-scroll="{{true}}"
+  bind:close="onCloseLeaveDatePicker"
+  custom-class="date-picker-popup"
+>
+  <view class="dp-shell" catch:touchmove="noop">
+    <view class="dp-toolbar">
+      <view
+        class="dp-toolbar__btn dp-toolbar__btn--cancel"
+        hover-class="dp-toolbar__btn--hover"
+        bindtap="onCloseLeaveDatePicker"
+      >取消</view>
+      <view class="dp-toolbar__title">{{leavePickerTitle}}</view>
+      <view
+        class="dp-toolbar__btn dp-toolbar__btn--confirm"
+        hover-class="dp-toolbar__btn--hover"
+        bindtap="onLeavePickerConfirm"
+      >确定</view>
+    </view>
+    <view class="dp-preview">当前选中 <text class="dp-preview__value">{{leavePickerPreview}}</text></view>
+    <picker-view
+      class="dp-picker"
+      value="{{leavePickerIndexes}}"
+      indicator-style="height: 88rpx;"
+      bind:change="onLeavePickerViewChange"
+    >
+      <picker-view-column>
+        <view class="dp-col-item" wx:for="{{leavePickerYears}}" wx:key="*this">{{item}}年</view>
+      </picker-view-column>
+      <picker-view-column>
+        <view class="dp-col-item" wx:for="{{leavePickerMonths}}" wx:key="*this">{{item}}月</view>
+      </picker-view-column>
+      <picker-view-column>
+        <view class="dp-col-item" wx:for="{{leavePickerDays}}" wx:key="*this">{{item}}日</view>
+      </picker-view-column>
+    </picker-view>
+  </view>
+</van-popup>

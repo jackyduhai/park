@@ -1,0 +1,111 @@
+<!-- 区域选择页 -->
+<!-- 巡检员选择负责区域的页面 -->
+<view class="areas-container">
+  <!-- 顶部蓝色区域（包含状态栏、导航栏、用户信息） -->
+  <view class="top-section">
+    <!-- 状态栏占位（刘海屏适配） -->
+    <view class="status-bar"></view>
+    
+    <!-- 自定义导航栏 -->
+    <view class="custom-nav">
+      <text class="nav-title">选择区域</text>
+    </view>
+    
+    <!-- 顶部用户信息区域 -->
+    <view class="header-section">
+      <view class="user-info-card">
+        <!-- 左侧：用户信息 -->
+        <view class="user-info">
+          <view class="avatar-wrapper">
+            <image 
+              class="user-avatar" 
+              src="{{ userInfo.avatar || '/images/tabbar/头像.png' }}" 
+              mode="aspectFill"
+            />
+          </view>
+          <view class="user-details">
+            <text class="user-name">{{ userInfo.name || '巡检员' }}</text>
+          </view>
+        </view>
+        
+        <!-- 右侧：日期信息 -->
+        <view class="date-info">
+          <text class="date-full">{{ currentDate.fullDate }}</text>
+          <text class="date-week">{{ currentDate.weekDay }}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 快捷入口：闲置上报 / 我的上报（并排两入口） -->
+  <view class="quick-actions">
+    <view class="quick-action-item quick-action-idle" hover-class="quick-action-hover" hover-stay-time="80" bindtap="onIdleReport">
+      <image class="quick-action-icon" src="/images/tabbar/qa-idle-report.png" mode="aspectFit" />
+      <text class="quick-action-text">闲置上报</text>
+    </view>
+    <view class="quick-action-item quick-action-reports" hover-class="quick-action-hover" hover-stay-time="80" bindtap="onMyReports">
+      <image class="quick-action-icon" src="/images/tabbar/qa-my-reports.png" mode="aspectFit" />
+      <text class="quick-action-text">我的上报</text>
+    </view>
+  </view>
+
+  <!-- 离线提示 -->
+  <view class="offline-tip" wx:if="{{ isOffline }}">
+    <van-icon name="warning-o" size="36rpx" color="#ff976a" />
+    <text class="offline-text">网络异常，请检查网络连接</text>
+    <text class="retry-btn" bindtap="onRetry">重试</text>
+  </view>
+
+  <!-- 区域列表 -->
+  <view class="areas-section">
+    <scroll-view 
+      class="areas-scroll" 
+      scroll-y 
+      enhanced
+      show-scrollbar="{{ false }}"
+    >
+      <!-- 区域卡片列表 - 紧凑左右布局 -->
+      <view class="area-list">
+        <view 
+          class="area-card"
+          wx:for="{{ areas }}"
+          wx:key="id"
+          data-area="{{ item }}"
+          bindtap="onSelectArea"
+        >
+          <!-- 左侧：区域名称 -->
+          <view class="area-left">
+            <text class="area-name">{{ item.name }}</text>
+          </view>
+          
+          <!-- 右侧：统计数据 -->
+          <view class="area-right">
+            <view class="stat-item">
+              <text class="stat-value">{{ item.total_spaces || 0 }}</text>
+              <text class="stat-label">车位总数</text>
+            </view>
+            <view class="stat-item">
+              <text class="stat-value inspected">{{ item.inspected_count || 0 }}</text>
+              <text class="stat-label">今日已检</text>
+            </view>
+            <view class="stat-item">
+              <text class="stat-value">{{ item.pending_count || 0 }}</text>
+              <text class="stat-label">待巡检</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 空状态 -->
+      <view class="empty-state" wx:if="{{ !loading && areas.length === 0 }}">
+        <van-empty description="暂无负责区域" />
+      </view>
+
+      <!-- 加载状态 -->
+      <view class="loading-state" wx:if="{{ loading }}">
+        <van-loading type="spinner" color="#1989fa" size="48rpx" />
+        <text class="loading-text">加载中...</text>
+      </view>
+    </scroll-view>
+  </view>
+</view>

@@ -1,0 +1,66 @@
+<!-- 我的闲置上报列表页面：巡检员查看自己提交的闲置申报记录 -->
+<view class="container">
+  <!-- 顶部导航 -->
+    <view class="nav-fixed-wrap">
+<view class="status-bar"></view>
+  <view class="custom-nav">
+    <view class="nav-back" bindtap="onBack">
+      <van-icon name="arrow-left" size="44rpx" color="#333" />
+    </view>
+    <text class="nav-title">我的上报</text>
+    <view class="nav-placeholder"></view>
+  </view>
+  </view>
+  <view class="nav-spacer"></view>
+
+  <!-- 加载中 -->
+  <view class="loading-state" wx:if="{{ loading }}">
+    <van-loading type="spinner" color="#1989fa" size="48rpx" />
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{ !loading && list.length === 0 }}">
+    <van-empty description="暂无上报记录" />
+    <text class="empty-text">发现闲置车位后点击首页「闲置上报」</text>
+  </view>
+
+  <!-- 上报列表 -->
+  <view class="list" wx:if="{{ list.length > 0 }}">
+    <view class="report-card" wx:for="{{ list }}" wx:key="request_id">
+      <!-- 顶部：状态 + 时间 -->
+      <view class="card-header">
+        <van-tag plain type="{{ item.status === 'approved' ? 'success' : (item.status === 'pending' ? 'warning' : 'danger') }}">
+          {{ item.status_text }}
+        </van-tag>
+        <text class="card-time">{{ item.created_at_text }}</text>
+      </view>
+
+      <!-- 内容：车位 + 日期区间 -->
+      <view class="card-body">
+        <view class="row">
+          <text class="label">车位</text>
+          <text class="value">{{ item.space_id }}</text>
+        </view>
+        <view class="row">
+          <text class="label">闲置期</text>
+          <text class="value">{{ item.date_range }}</text>
+        </view>
+        <view class="row" wx:if="{{ item.reason }}">
+          <text class="label">原因</text>
+          <text class="value">{{ item.reason }}</text>
+        </view>
+        <view class="row" wx:if="{{ item.evidence }}">
+          <text class="label">依据</text>
+          <text class="value">{{ item.evidence }}</text>
+        </view>
+      </view>
+
+      <!-- 审批反馈 -->
+      <view class="card-footer" wx:if="{{ item.review_note }}">
+        <van-icon name="comment-o" size="28rpx" color="#999" />
+        <text class="footer-text">{{ item.review_note }}</text>
+      </view>
+    </view>
+  </view>
+</view>

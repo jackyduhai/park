@@ -1,0 +1,189 @@
+<!-- 登录页 -->
+<view class="login-container">
+
+  <!-- 顶部Logo区域 -->
+  <view class="logo-section">
+    <view class="logo-icon">
+      <van-icon name="logistics" size="120rpx" color="#1989fa" />
+    </view>
+    <text class="system-name">智慧停车巡检</text>
+    <text class="system-subtitle">Parking Inspection System</text>
+  </view>
+
+  <!-- 登录模式切换Tab -->
+  <view class="tab-section">
+    <view class="login-tabs">
+      <view
+        class="tab-item {{loginMode === 'inspector' ? 'tab-active' : 'tab-inactive'}}"
+        bindtap="onSwitchMode"
+        data-mode="inspector"
+      >
+        <text class="tab-text">巡检员登录</text>
+      </view>
+      <view
+        class="tab-item {{loginMode === 'owner' ? 'tab-active' : 'tab-inactive'}}"
+        bindtap="onSwitchMode"
+        data-mode="owner"
+      >
+        <text class="tab-text">车主登录</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 巡检员登录表单区域 -->
+  <view class="form-section" wx:if="{{loginMode === 'inspector'}}">
+    <!-- 手机号输入框 -->
+    <view class="custom-input-wrapper">
+      <view class="custom-input-icon">
+        <van-icon name="phone-o" size="40rpx" color="#999999" />
+      </view>
+      <input
+        class="custom-input"
+        type="number"
+        maxlength="11"
+        placeholder="请输入手机号"
+        placeholder-class="custom-input-placeholder"
+        value="{{phone}}"
+        bindinput="onPhoneInput"
+      />
+      <view class="custom-input-clear" wx:if="{{phone}}" bindtap="clearPhone">
+        <van-icon name="clear" size="36rpx" color="#cccccc" />
+      </view>
+    </view>
+
+    <!-- 密码输入框 -->
+    <view class="custom-input-wrapper">
+      <view class="custom-input-icon">
+        <van-icon name="lock" size="40rpx" color="#999999" />
+      </view>
+      <input
+        class="custom-input"
+        type="text"
+        password="{{!showPassword}}"
+        maxlength="20"
+        placeholder="请输入密码"
+        placeholder-class="custom-input-placeholder"
+        value="{{password}}"
+        bindinput="onPasswordInput"
+      />
+      <view class="custom-input-action" bindtap="onTogglePassword">
+        <van-icon name="{{showPassword ? 'eye-o' : 'closed-eye'}}" size="40rpx" color="#999999" />
+      </view>
+    </view>
+
+    <!-- 记住密码选项 -->
+    <view class="remember-section">
+      <view class="remember-checkbox" bindtap="onToggleRemember">
+        <van-icon
+          name="{{rememberPassword ? 'checked' : 'circle'}}"
+          size="48rpx"
+          color="{{rememberPassword ? '#1989fa' : '#999'}}"
+        />
+        <text class="remember-text">记住密码</text>
+      </view>
+    </view>
+
+    <!-- 登录按钮 -->
+    <view class="login-btn-wrapper">
+      <button 
+        class="login-btn {{isLoading ? 'login-btn-loading' : ''}}"
+        bindtap="onInspectorLogin"
+        disabled="{{isLoading}}"
+      >
+        <text wx:if="{{!isLoading}}">登录</text>
+        <text wx:if="{{isLoading}}">登录中...</text>
+      </button>
+    </view>
+
+    <!-- 提示信息 -->
+    <view class="tips-section">
+      <text class="tips-text">如忘记密码，请联系管理员</text>
+    </view>
+  </view>
+
+  <!-- 车主登录区域 -->
+  <view class="owner-login-section" wx:if="{{loginMode === 'owner'}}">
+    <!-- 主登录方式：手机号+密码（B端小程序，租户账号由管理员创建） -->
+    <view class="account-login-form">
+      <!-- 手机号输入框 -->
+      <view class="custom-input-wrapper">
+        <view class="custom-input-icon">
+          <van-icon name="phone-o" size="40rpx" color="#999999" />
+        </view>
+        <input
+          class="custom-input"
+          type="number"
+          maxlength="11"
+          placeholder="请输入手机号"
+          placeholder-class="custom-input-placeholder"
+          value="{{ownerPhone}}"
+          bindinput="onOwnerPhoneInput"
+        />
+      </view>
+
+      <!-- 密码输入框 -->
+      <view class="custom-input-wrapper">
+        <view class="custom-input-icon">
+          <van-icon name="lock" size="40rpx" color="#999999" />
+        </view>
+        <input
+          class="custom-input"
+          type="text"
+          password="{{!showOwnerPassword}}"
+          maxlength="20"
+          placeholder="请输入密码"
+          placeholder-class="custom-input-placeholder"
+          value="{{ownerPassword}}"
+          bindinput="onOwnerPasswordInput"
+        />
+        <view class="custom-input-action" bindtap="onToggleOwnerPassword">
+          <van-icon name="{{showOwnerPassword ? 'eye-o' : 'closed-eye'}}" size="40rpx" color="#999999" />
+        </view>
+      </view>
+
+      <!-- 记住密码选项 -->
+      <view class="remember-section">
+        <view class="remember-checkbox" bindtap="onToggleOwnerRemember">
+          <van-icon
+            name="{{ownerRememberPassword ? 'checked' : 'circle'}}"
+            size="48rpx"
+            color="{{ownerRememberPassword ? '#1989fa' : '#999'}}"
+          />
+          <text class="remember-text">记住密码</text>
+        </view>
+      </view>
+
+      <!-- 登录按钮 -->
+      <view class="login-btn-wrapper">
+        <button
+          class="login-btn {{isOwnerLoading ? 'login-btn-loading' : ''}}"
+          bindtap="onOwnerLogin"
+          disabled="{{isOwnerLoading}}"
+        >
+          <text wx:if="{{!isOwnerLoading}}">登录</text>
+          <text wx:if="{{isOwnerLoading}}">登录中...</text>
+        </button>
+      </view>
+
+      <!-- 登录提示 -->
+      <view class="tips-section">
+        <text class="tips-text">如忘记密码，请联系管理员</text>
+      </view>
+    </view>
+
+
+  </view>
+
+  <!-- 底部版权信息 -->
+  <view class="footer-section">
+    <text class="copyright">© 2026 智慧停车巡检系统</text>
+  </view>
+</view>
+
+<!-- Toast提示组件 -->
+<van-toast id="van-toast" />
+
+<!-- 版本标记：v34 - 登录方式收敛为手机号+密码（微信授权入口已下线，后端接口保留可随时恢复） -->
+
+<!-- Dialog弹窗组件 -->
+<van-dialog id="van-dialog" />

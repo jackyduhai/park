@@ -1,0 +1,285 @@
+/** 异常上报页面样式 */
+
+.container {
+  min-height: 100vh;
+  background: #f5f5f5;
+  padding-bottom: 180rpx;
+}
+
+/* 状态栏占位（刘海屏适配） */
+.status-bar {
+  height: 44px;
+  min-height: 44px;
+  background: #ffffff;
+}
+
+/* 自定义导航栏 */
+.custom-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 88rpx;
+  padding: 0 30rpx;
+  background: #ffffff;
+  border-bottom: 1rpx solid #ebedf0;
+}
+
+.nav-back {
+  width: 80rpx;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+}
+
+.nav-title {
+  font-size: 40rpx;
+  font-weight: 600;
+  color: #323233;
+}
+
+.nav-placeholder {
+  width: 80rpx;
+}
+
+/* 卡片样式 */
+.card {
+  background: #ffffff;
+  border-radius: var(--radius-card);
+  margin: 24rpx;
+  padding: 30rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
+}
+
+/* 区块标题 */
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #323233;
+  margin-bottom: 30rpx;
+}
+
+.required {
+  color: #ee0a24;
+  margin-left: 8rpx;
+}
+
+.optional {
+  font-size: 28rpx;
+  color: #969799;
+  font-weight: normal;
+  margin-left: 12rpx;
+}
+
+/* 异常类型列表 */
+.type-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.type-item {
+  padding: 30rpx;
+  border: 2rpx solid #ebedf0;
+  border-radius: 16rpx;
+  background: #f7f8fa;
+  transition: all 0.3s;
+}
+
+.type-item.active {
+  border-color: #ee0a24;
+  background: #ffe6e6;
+}
+
+.type-content {
+  display: flex;
+  flex-direction: column;
+  margin-left: 20rpx;
+}
+
+.type-label {
+  font-size: 34rpx;
+  color: #323233;
+  font-weight: 500;
+}
+
+.type-desc {
+  font-size: 28rpx;
+  color: #969799;
+  margin-top: 8rpx;
+}
+
+.type-item.active .type-label {
+  color: #ee0a24;
+}
+
+/* 车位选择 */
+.selected-space {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f0f9f4;
+  border: 2rpx solid #07c160;
+  border-radius: 16rpx;
+  padding: 30rpx;
+}
+
+.space-info {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.space-number {
+  font-size: 40rpx;
+  font-weight: 600;
+  color: #07c160;
+}
+
+.change-btn {
+  height: 64rpx !important;
+  font-size: 28rpx !important;
+}
+
+.select-space-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  padding: 60rpx;
+  border: 2rpx dashed #ccc;
+  border-radius: 16rpx;
+  background: #fafafa;
+}
+
+.select-space-btn text {
+  font-size: 32rpx;
+  color: #969799;
+}
+
+/* 照片上传 */
+.photo-tips {
+  font-size: 28rpx;
+  color: #969799;
+  margin-bottom: 20rpx;
+}
+
+/* 描述输入框 */
+.desc-field {
+  font-size: 32rpx !important;
+  background: #f7f8fa;
+  border-radius: 16rpx;
+  padding: 24rpx !important;
+}
+
+/* 底部操作栏 */
+.bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #ffffff;
+  padding: 20rpx 40rpx;
+  box-shadow: 0 -4rpx 20rpx rgba(0, 0, 0, 0.08);
+  z-index: 100;
+}
+
+/* 提交按钮尺寸与圆角统一由全局 .btn-submit 提供（app.wxss），此处不再硬编码 */
+
+/* 车位选择弹窗 */
+.space-popup {
+  height: 70vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 30rpx;
+  border-bottom: 1rpx solid #ebedf0;
+}
+
+.popup-title {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #323233;
+}
+
+.search-wrap {
+  padding: 20rpx 30rpx;
+}
+
+.space-search {
+  background: #f5f5f5 !important;
+}
+
+.space-list {
+  flex: 1;
+  padding: 0 30rpx;
+  max-height: 50vh;
+}
+
+.space-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 30rpx;
+  border-bottom: 1rpx solid #ebedf0;
+  background: #ffffff;
+}
+
+.space-item.selected {
+  background: #f0f9f4;
+}
+
+.space-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.space-item-number {
+  font-size: 36rpx;
+  font-weight: 500;
+  color: #323233;
+}
+
+.space-item-area {
+  font-size: 28rpx;
+  color: #969799;
+}
+
+.space-item.selected .space-item-number {
+  color: #07c160;
+}
+
+.popup-footer {
+  padding: 20rpx 30rpx 40rpx;
+  border-top: 2rpx solid var(--color-divider);
+}
+
+/* 空状态 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 100rpx 40rpx;
+}
+
+.empty-state text {
+  font-size: 30rpx;
+  color: #969799;
+  margin-top: 20rpx;
+}
+
+/* 安全区域适配 */
+.safe-area-bottom {
+  padding-bottom: constant(safe-area-inset-bottom);
+  padding-bottom: env(safe-area-inset-bottom);
+}

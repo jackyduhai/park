@@ -1,0 +1,47 @@
+.custom-tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 120rpx;
+  background-color: #ffffff;
+  border-top: 1rpx solid #e5e5e5;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding-bottom: env(safe-area-inset-bottom);
+  /* 必须低于 Vant 弹层默认层级（popup zIndex=100）：
+     此前 999 高于弹窗，底部弹窗最后 120rpx（正是「取消/提交申报」按钮的位置）
+     被这条不透明白条整个盖住，用户眼里就是「没有提交按钮」。 */
+  z-index: 90;
+}
+
+/* 弹窗打开时整体隐藏 tabbar（配合页面 getTabBar().setData({ hidden: true })） */
+.custom-tab-bar--hidden {
+  display: none;
+}
+
+.tab-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  height: 100%;
+}
+
+.tab-icon {
+  width: 48rpx;
+  height: 48rpx;
+  display: block;
+}
+
+.tab-text {
+  font-size: 24rpx;
+  color: #969799;
+  margin-top: 8rpx;
+}
+
+.tab-item.active .tab-text {
+  color: #1989fa;
+}

@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧停车巡检系统 - 管理后台</title>
+    <link rel="stylesheet" href="/admin/css/style.css?v=20260912d">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 关键：inline CSS 兜底，确保 .hidden 始终生效（即使外部 CSS 未加载） */
+        /* 注意：不可在此定义 .modal/.toast 的 display:none，会覆盖 style.css 的 display:flex 且 JS 只切换 .hidden，会导致弹窗/提示永远无法显示 */
+        .hidden { display: none !important; }
+        #main-page.hidden, #login-page.hidden { display: none !important; }
+        #main-page { display: flex; min-height: 100vh; }
+        #login-page { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+        /* 页面切换：确保 .page.active 显示（新功能依赖） */
+        .page { display: none; }
+        .page.active { display: block !important; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- 登录页面 -->
+        <div id="login-page" class="login-page">
+            <div class="login-box">
+                <div class="login-header">
+                    <i class="fas fa-parking"></i>
+                    <h1>智慧停车巡检系统</h1>
+                    <p>管理后台</p>
+                </div>
+                <form id="login-form" class="login-form">
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> 用户名</label>
+                        <input type="text" id="username" placeholder="请输入用户名" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-lock"></i> 密码</label>
+                        <input type="password" id="password" placeholder="请输入密码" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="checkbox">
+                            <input type="checkbox" id="remember">
+                            <span>记住我</span>
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i class="fas fa-sign-in-alt"></i> 登录
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 主页面 -->
+        <div id="main-page" class="main-page hidden">
+            <!-- 侧边栏 -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <i class="fas fa-parking"></i>
+                    <span>智慧停车</span>
+                </div>
+                <nav class="sidebar-nav">
+                    <ul>
+                        <li data-page="dashboard">
+                            <a href="#dashboard" onclick="navigateTo('dashboard'); return false;">
+                                <i class="fas fa-tachometer-alt"></i>
+                                <span>数据概览</span>
+                            </a>
+                        </li>
+                        <li data-page="areas">
+                            <a href="#areas" onclick="navigateTo('areas'); return false;">
+                                <i class="fas fa-map-marked-alt"></i>
+                                <span>区域管理</span>
+                            </a>
+                        </li>
+                        <li data-page="spaces">
+                            <a href="#spaces" onclick="navigateTo('spaces'); return false;">
+                                <i class="fas fa-th-large"></i>
+                                <span>车位管理</span>
+                            </a>
+                        </li>
+                        <li data-page="leases">
+                            <a href="#leases" onclick="navigateTo('leases'); return false;">
+                                <i class="fas fa-file-contract"></i>
+                                <span>租赁管理</span>
+                            </a>
+                        </li>
+                        <li data-page="leave-requests">
+                            <a href="#leave-requests" onclick="navigateTo('leave-requests'); return false;">
+                                <i class="fas fa-calendar-check"></i>
+                                <span>闲置申报</span>
+                            </a>
+                        </li>
+                        <li data-page="temporary-rentals">
+                            <a href="#temporary-rentals" onclick="navigateTo('temporary-rentals'); return false;">
+                                <i class="fas fa-handshake"></i>
+                                <span>临时出租</span>
+                            </a>
+                        </li>
+                        <li data-page="inspections">
+                            <a href="#inspections" onclick="navigateTo('inspections'); return false;">
+                                <i class="fas fa-clipboard-check"></i>
+                                <span>巡检记录</span>
+                            </a>
+                        </li>
+                        <li data-page="reports">
+                            <a href="#reports" onclick="navigateTo('reports'); return false;">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <span>异常记录</span>
+                            </a>
+                        </li>
+                        <li data-page="customers">
+                            <a href="#customers" onclick="navigateTo('customers'); return false;">
+                                <i class="fas fa-users"></i>
+                                <span>客户管理</span>
+                            </a>
+                        </li>
+                        <li data-page="inspectors">
+                            <a href="#inspectors" onclick="navigateTo('inspectors'); return false;">
+                                <i class="fas fa-user-shield"></i>
+                                <span>巡检员管理</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+                <div class="sidebar-footer">
+                    <div class="user-info">
+                        <i class="fas fa-user-circle"></i>
+                        <span id="admin-name">管理员</span>
+                    </div>
+                    <button id="logout-btn" class="btn btn-text">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- 主内容区 -->
+            <main class="main-content">
+                <!-- 顶部导航 -->
+                <header class="top-header">
+                    <button id="sidebar-toggle" class="btn btn-icon">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="breadcrumb">
+                        <span id="page-title">数据概览</span>
+                    </div>
+                    <div class="header-actions">
+                        <div class="message-dropdown-wrapper">
+                            <button class="btn btn-icon" id="message-toggle">
+                                <i class="fas fa-bell"></i>
+                                <span class="badge hidden" id="message-badge">0</span>
+                            </button>
+                            <div class="message-dropdown" id="message-dropdown">
+                                <div class="message-header">
+                                    <span class="message-title">消息通知</span>
+                                    <button class="btn btn-text btn-sm" id="mark-all-read-btn">全部已读</button>
+                                </div>
+                                <div class="message-list" id="message-list">
+                                    <div class="message-empty">
+                                        <i class="fas fa-inbox"></i>
+                                        <p>暂无消息</p>
+                                    </div>
+                                </div>
+                                <div class="message-footer">
+                                    <a href="#" class="link" onclick="navigateTo('messages'); return false;">查看全部消息</a>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn btn-icon" id="settings-btn" title="设置">
+                            <i class="fas fa-cog"></i>
+                        </button>
+                    </div>
+                </header>
+
+                <!-- 页面内容 -->
+                <div class="content-wrapper">
+                    <!-- 数据概览页 -->
+                    <div id="dashboard-page" class="page">
+                        <!-- 核心指标卡片 -->
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-icon blue">
+                                    <i class="fas fa-clipboard-check"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <h3>今日巡检</h3>
+                                    <p class="stat-number" id="today-inspections">0</p>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon red">
+                                    <i class="fas fa-car-crash"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <h3>错配车辆</h3>
+                                    <p class="stat-number" id="mismatch-count">0</p>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon orange">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <h3>即将到期</h3>
+                                    <p class="stat-number" id="expiring-count">0</p>
+                                    <small class="stat-desc">≤7天</small>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon red-pulse">
+                                    <i class="fas fa-calendar-times"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <h3>已到期</h3>
+                                    <p class="stat-number" id="expired-count">0</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 图表区域 -->
+                        <div class="dashboard-grid">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3><i class="fas fa-chart-line"></i> 近7天巡检趋势</h3>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="inspection-trend-chart"></canvas>
+                                </div>
+                            </div>
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3><i class="fas fa-fire"></i> 各区域巡检热力</h3>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="area-heatmap-chart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 底部区域 -->
+                        <div class="dashboard-grid">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3><i class="fas fa-trophy"></i> 巡检员活跃度排行</h3>
+                                </div>
+                                <div class="card-body">
+                                    <div id="inspector-ranking" class="inspector-ranking">
+                                        <div class="ranking-empty">暂无数据</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3><i class="fas fa-list"></i> 最近巡检记录</h3>
+                                    <a href="#inspections" class="link" onclick="navigateTo('inspections'); return false;">查看更多</a>
+                                </div>
+                                <div class="card-body">
+                                    <table class="table">
+                                        <thead>
+                                            <tr>
+                                                <th>车位</th>
+                                                <th>车牌号</th>
+                                                <th>结果</th>
+                                                <th>时间</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="recent-inspections">
+                                            <tr>
+                                                <td colspan="4" class="text-center">暂无数据</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 区域管理页 -->
+                    <div id="areas-page" class="page">
+                        <div class="page-toolbar">
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="area-search" placeholder="搜索区域名称...">
+                            </div>
+                            <button class="btn btn-primary" id="add-area-btn">
+                                <i class="fas fa-plus"></i> 添加区域
+                            </button>
+                        </div>
+                        <div class="card">
+                            <div class="card-body">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>区域名称</th>
+                                            <th>车位数量</th>
+                                            <th>已租赁</th>
+                                            <th>空闲</th>
+                                            <th>创建时间</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="areas-list">
+                                        <tr>
+                                            <td colspan="6" class="text-center">暂无数据</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="pagination" id="areas-pagination"></div>
+                        </div>
+                    </div>
+
+                    <!-- 车位管理页 -->
+                    <div id="spaces-page" class="page">
+                        <div class="page-toolbar">
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="space-search" placeholder="搜索车位编号...">
+                            </div>
+                            <select id="area-filter">
+                                <option value="">全部区域</option>
+                            </select>
+                            <select id="status-filter">
+                                <option value="">全部状态</option>
+                                <option value="leased">已租赁</option>
+                                <option value="available">空闲</option>
+                            </select>
+                            <button class="btn btn-secondary" id="import-spaces-btn">
+                                <i class="fas fa-upload"></i> 导入
+                            </button>
+                            <button class="btn btn-secondary" id="export-spaces-btn">
+                                <i class="fas fa-download"></i> 导出
+                            </button>
+                            <button class="btn btn-primary" id="add-space-btn">
+                                <i class="fas fa-plus"></i> 添加车位
+                            </button>
+                        </div>
+                        <div class="card">
+                            <div class="card-body">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>车位编号</th>
+                                            <th>区域</th>
+                                            <th>状态</th>
+                                            <th>当前租户</th>
+                                            <th>车牌号</th>
+                                            <th>到期时间</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="spaces-list">
+                                        <tr>
+                                            <td colspan="7" class="text-center">暂无数据</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="pagination" id="spaces-pagination"></div>
+                        </div>
+                    </div>
+
+                    <!-- 租赁管理页 -->
+                    <div id="leases-page" class="page">
+                        <div class="page-toolbar">
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="lease-search" placeholder="搜索客户姓名或车牌号...">
+                            </div>
+                            <select id="lease-status-filter">
+                                <option value="">全部状态</option>
+                                <option value="active">租赁中</option>
+                                <option value="expired">已到期</option>
+                                <option value="expiring">即将到期</option>
+                            </select>
+                            <button class="btn btn-secondary" id="import-lease-bundle-btn">
+                                <i class="fas fa-upload"></i> 一体化导入
+                            </button>
+                            <button class="btn btn-primary" id="add-lease-btn">
+                                <i class="fas fa-plus"></i> 新增租赁
+                            </button>
+                        </div>
+                        <div class="card">
+                            <div class="card-body">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>客户姓名</th>
+                                            <th>手机号</th>
+                                            <th>车位</th>
+                                            <th>车牌号</th>
+                                            <th>开始日期</th>
+                                            <th>结束日期</th>
+                                            <th>剩余天数</th>
+                                            <th>状态</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="leases-list">
+                                        <tr>
+                                            <td colspan="9" class="text-center">暂无数据</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="pagination" id="leases-pagination"></div>
+                        </div>
+                    </div>
+
+                    <!-- 巡检记录页 -->
+                    <div id="inspections-page" class="page">
+                        <div class="page-toolbar">
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="inspection-search" placeholder="搜索车位或车牌号...">
+                            </div>
+                            <label class="date-field">
+                                <span class="date-field-label">巡检日期</span>
+                                <input type="date" id="inspection-date">
+                            </label>
+                            <select id="inspection-result-filter">
+                                <option value="">全部结果</option>
+                                <option value="normal">正常</option>
+                                <option value="mismatch">错配</option>
+                                <option value="idle">闲置停放</option>
+                            </select>
+                            <button class="btn btn-secondary" id="export-inspections-btn">
+                                <i class="fas fa-download"></i> 导出
+                            </button>
+                        </div>
+                        <div class="card">
+                            <div class="card-body">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>车位</th>
+                                            <th>区域</th>
+                                            <th style="width: 80px;">照片</th>
+                                            <th>识别车牌</th>
+                                            <th>预期车牌</th>
+                                            <th>结果</th>
+                                            <th>巡检员</th>
+                                            <th>巡检时间</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="inspections-list">
+                                        <tr>
+                                            <td colspan="9" class="text-center">暂无数据</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="pagination" id="inspections-pagination"></div>
+                        </div>
+                    </div>
+
+                    <!-- 异常记录页 -->
+                    <div id="reports-page" class="page">
+                        <div class="page-toolbar">
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="report-search" placeholder="搜索车位编号...">
+                            </div>
+                            <div class="date-range">
+                                <input type="date" id="report-start-date">
+                                <span>至</span>
+                                <input type="date" id="report-end-date">
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-body">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>车位</th>
+                                            <th>类型</th>
+                                            <th>登记车牌号</th>
+                                            <th>实际车牌号</th>
+                                            <th>上报人</th>
+                                            <th>上报时间</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="reports-list">
+                                        <tr>
+                                            <td colspan="7" class="text-center">暂无数据</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="pagination" id="reports-pagination"></div>
+                        </div>
+                    </div>
+
+                    <!-- 客户管理页 -->
+                    <div id="customers-page" class="page">
+                        <div class="page-toolbar">
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="customer-search" placeholder="搜索客户姓名或手机号...">
+                            </div>
+                            <button class="btn btn-secondary" id="import-customers-btn">
+                                <i class="fas fa-upload"></i> 导入
+                            </button>
+                            <button class="btn btn-secondary" id="export-customers-btn">
+                                <i class="fas fa-download"></i> 导出
+                            </button>
+                            <button class="btn btn-primary" id="add-customer-btn">
+                                <i class="fas fa-plus"></i> 添加客户
+                            </button>
+                        </div>
+                        <div class="card">
+                            <div class="card-body">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>客户姓名</th>
+                                            <th>手机号</th>
+                                            <th>车牌号</th>
+                                            <th>租赁车位</th>
+                                            <th>注册时间</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="customers-list">
+                                        <tr>
+                                            <td colspan="6" class="text-center">暂无数据</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="pagination" id="customers-pagination"></div>
+                        </div>
+                    </div>
+
+                    <!-- 巡检员管理页 -->
+                    <div id="inspectors-page" class="page">
+                        <div class="page-toolbar">
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="inspector-search" placeholder="搜索姓名或手机号...">
+                            </div>
+                            <button class="btn btn-primary" id="add-inspector-btn">
+                                <i class="fas fa-plus"></i> 添加巡检员
+                            </button>
+                        </div>
+                        <div class="card">
+                            <div class="card-body">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>姓名</th>
+                                            <th>手机号</th>
+                                            <th>工号</th>
+                                            <th>角色</th>
+                                            <th>状态</th>
+                                            <th>今日巡检</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="inspectors-list">
+                                        <tr>
+                                            <td colspan="7" class="text-center">暂无数据</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="pagination" id="inspectors-pagination"></div>
+                        </div>
+                    </div>
+
+                    <!-- 闲置申报（巡检员上报 / 车主自助 / 系统识别，管理员统一审批） -->
+                    <div id="leave-requests-page" class="page">
+                        <div class="page-toolbar">
+                            <select id="leave-status-filter" onchange="loadLeaveRequestsData()">
+                                <option value="">全部状态</option>
+                                <option value="pending">待审批</option>
+                                <option value="approved">已批准</option>
+                                <option value="rejected">已驳回</option>
+                                <option value="cancelled">已撤销</option>
+                            </select>
+                            <select id="leave-reporter-filter" onchange="loadLeaveRequestsData()">
+                                <option value="">全部来源</option>
+                                <option value="customer">车主自助</option>
+                                <option value="inspector">巡检员上报</option>
+                                <option value="system">系统识别</option>
+                            </select>
+                            <div class="date-range">
+                                <input type="date" id="leave-start-date" onchange="loadLeaveRequestsData()">
+                                <span>至</span>
+                                <input type="date" id="leave-end-date" onchange="loadLeaveRequestsData()">
+                            </div>
+                            <button class="btn btn-secondary" onclick="resetLeaveRequestFilters()">
+                                <i class="fas fa-undo"></i> 重置
+                            </button>
+                        </div>
+                        <div class="card">
+                            <div class="card-body">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>上报来源</th>
+                                            <th>发起人</th>
+                                            <th>租户</th>
+                                            <th>车位</th>
+                                            <th>免扣车辆（非登记）</th>
+                                            <th>起始日期</th>
+                                            <th>结束日期</th>
+                                            <th>原因/依据</th>
+                                            <th>状态</th>
+                                            <th>审批备注 / 审批人</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="leave-requests-list">
+                                        <tr>
+                                            <td colspan="11" class="text-center">暂无数据</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 临时出租管理（管理员手动建或审批自动生成） -->
+                    <div id="temporary-rentals-page" class="page">
+                        <div class="page-toolbar">
+                            <button class="btn btn-primary" onclick="showCreateRentalModal()">
+                                <i class="fas fa-plus"></i> 新建临时出租
+                            </button>
+                            <select id="rental-status-filter" onchange="loadTemporaryRentalsData()">
+                                <option value="">全部状态</option>
+                                <option value="active">生效中</option>
+                                <option value="cancelled">已取消</option>
+                            </select>
+                            <button class="btn btn-secondary" onclick="resetRentalFilters()">
+                                <i class="fas fa-undo"></i> 重置
+                            </button>
+                        </div>
+                        <div class="card">
+                            <div class="card-body">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>车位</th>
+                                            <th>日期范围</th>
+                                            <th>免扣车牌</th>
+                                            <th>临时租客</th>
+                                            <th>电话</th>
+                                            <th>状态</th>
+                                            <th>备注</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="temporary-rentals-list">
+                                        <tr>
+                                            <td colspan="8" class="text-center">暂无数据</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- 模态框 -->
+    <div id="modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">标题</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- 动态内容 -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-default" id="modal-cancel">取消</button>
+                <button class="btn btn-primary" id="modal-confirm">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast提示 -->
+    <div id="toast" class="toast hidden">
+        <i class="fas fa-check-circle"></i>
+        <span id="toast-message">操作成功</span>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/admin/js/api.js?v=20260912d"></script>
+    <script src="/admin/js/date-utils.js?v=20260912d"></script>
+    <script src="/admin/js/components.js?v=20260912d"></script>
+    <script src="/admin/js/export.js?v=20260912d"></script>
+    <script src="/admin/js/import.js?v=20260912d"></script>
+    <script src="/admin/js/app.js?v=20260912d"></script>
+</body>
+</html>

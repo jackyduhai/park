@@ -1,0 +1,254 @@
+<view class="container {{datePickerVisible ? 'page-lock' : ''}}">
+  <!-- 顶部蓝色区域（包含状态栏、导航栏、页面标题） -->
+  <view class="top-section">
+    <!-- 状态栏占位（刘海屏适配） -->
+    <view class="status-bar"></view>
+    
+    <!-- 自定义导航栏 -->
+    <view class="custom-nav">
+      <text class="nav-title">巡检记录</text>
+    </view>
+
+    <!-- 页面标题和日期筛选 -->
+    <view class="page-header">
+      <text class="page-title">我的巡检记录</text>
+      <view class="date-filter" bindtap="openDatePicker">
+        <text class="date-text">{{dateRangeLabel}}</text>
+        <van-icon name="arrow-down" size="32rpx" color="#fff" />
+      </view>
+    </view>
+
+    <!-- 快捷日期筛选：避免每次都进选择器 -->
+    <view class="quick-range-row">
+      <view
+        wx:for="{{quickRanges}}"
+        wx:key="type"
+        class="range-chip {{activeRange === item.type ? 'range-chip--active' : ''}}"
+        data-type="{{item.type}}"
+        bindtap="onQuickRange"
+      >{{item.label}}</view>
+    </view>
+
+    <!-- 统计卡片 -->
+    <view class="stats-card">
+      <view class="stats-row">
+        <view class="stats-item">
+          <text class="stats-num">{{stats.total}}</text>
+          <text class="stats-label">总记录</text>
+        </view>
+        <view class="stats-divider"></view>
+        <view class="stats-item">
+          <text class="stats-num">{{stats.normal}}</text>
+          <text class="stats-label">正常</text>
+        </view>
+        <view class="stats-divider"></view>
+        <view class="stats-item">
+          <text class="stats-num">{{stats.mismatch}}</text>
+          <text class="stats-label">错配</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 离线提示条 -->
+  <view class="offline-bar" wx:if="{{!isOnline}}">
+    <van-icon name="warning-o" size="32rpx" color="#ff976a" />
+    <text class="offline-text">当前处于离线模式</text>
+    <text class="offline-count" wx:if="{{pendingSyncCount > 0}}">待同步: {{pendingSyncCount}}条</text>
+  </view>
+
+  <!-- 同步进度提示 -->
+  <view class="sync-bar" wx:if="{{isSyncing}}">
+    <van-loading type="spinner" size="32rpx" color="#1989fa" />
+    <text class="sync-text">正在同步数据... {{syncProgress}}</text>
+  </view>
+
+  <!-- 记录列表 -->
+  <view class="record-list">
+    <view class="list-header">
+      <text class="header-title">巡检记录列表</text>
+      <text class="header-count">共 {{totalCount}} 条</text>
+    </view>
+
+    <!-- 记录卡片 -->
+    <view
+      class="record-card"
+      wx:for="{{recordList}}"
+      wx:key="id"
+      bindtap="onRecordTap"
+      data-record="{{item}}"
+    >
+      <view class="record-main">
+        <!-- 左侧信息 -->
+        <view class="record-info">
+          <!-- 时间和状态 -->
+          <view class="info-row">
+            <text class="inspect-time">{{item.formattedTime}}</text>
+            <van-tag 
+              type="{{item.is_mismatch ? 'danger' : 'success'}}" 
+              size="medium"
+              class="status-tag"
+            >
+              {{item.is_mismatch ? '错配' : '正常'}}
+            </van-tag>
+          </view>
+          
+          <!-- 车位号 -->
+          <view class="info-row space-row">
+            <van-icon name="location-o" size="36rpx" color="#1989fa" />
+            <text class="space-text">{{item.space_name || item.space_id}}</text>
+          </view>
+          
+          <!-- 车牌号 -->
+          <view class="info-row plate-row">
+            <van-icon name="logistics" size="36rpx" color="#666" />
+            <text class="plate-text">{{item.formattedPlate || '空车位'}}</text>
+          </view>
+        </view>
+        
+        <!-- 右侧照片 -->
+        <view class="record-photo" wx:if="{{item.photo_url && !item.photoLoadError}}">
+          <image 
+            class="photo-thumb" 
+            src="{{item.photo_url}}" 
+            mode="aspectFill"
+            lazy-load
+            bindtap="onPhotoTap"
+            data-url="{{item.photo_url}}"
+            binderror="onPhotoError"
+            bindload="onPhotoLoad"
+            data-index="{{index}}"
+          />
+          <view class="photo-mask">
+            <van-icon name="enlarge-o" size="32rpx" color="#fff" />
+          </view>
+        </view>
+        <view class="record-photo empty" wx:else>
+          <van-icon name="photo-o" size="60rpx" color="#ccc" />
+          <text class="empty-text">无照片</text>
+        </view>
+      </view>
+      
+      <!-- 待同步标识 -->
+      <view class="sync-status" wx:if="{{item.isPending}}">
+        <van-icon name="clock-o" size="28rpx" color="#ff976a" />
+        <text>待同步</text>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <van-empty 
+      wx:if="{{!loading && recordList.length === 0}}"
+      description="暂无巡检记录"
+      image="search"
+    />
+  </view>
+
+  <!-- 加载更多 -->
+  <view class="loading-more" wx:if="{{loading}}">
+    <van-loading type="spinner" size="40rpx">加载中...</van-loading>
+  </view>
+
+  <!-- 到底提示 -->
+  <view class="no-more" wx:if="{{!hasMore && recordList.length > 0}}">
+    <text>没有更多了</text>
+  </view>
+
+  <!-- 记录详情弹窗 -->
+  <van-popup
+    show="{{showDetailPopup}}"
+    position="center"
+    round
+    custom-style="width: 90%; max-height: 80%;"
+    bind:close="onDetailPopupClose"
+  >
+    <view class="detail-popup" wx:if="{{selectedRecord}}">
+      <view class="detail-header">
+        <text class="detail-title">巡检详情</text>
+        <van-icon 
+          name="cross" 
+          size="40rpx" 
+          color="#999" 
+          bindtap="onDetailPopupClose"
+        />
+      </view>
+      <view class="detail-content">
+        <view class="detail-item">
+          <text class="detail-label">巡检时间</text>
+          <text class="detail-value">{{selectedRecord.inspect_time_formatted}}</text>
+        </view>
+        <view class="detail-item">
+          <text class="detail-label">车位信息</text>
+          <text class="detail-value">{{selectedRecord.space_name || selectedRecord.space_id}}</text>
+        </view>
+        <view class="detail-item">
+          <text class="detail-label">车牌号码</text>
+          <text class="detail-value">{{selectedRecord.formattedPlate || '空车位'}}</text>
+        </view>
+        <view class="detail-item">
+          <text class="detail-label">巡检结果</text>
+          <van-tag type="{{selectedRecord.is_mismatch ? 'danger' : 'success'}}">
+            {{selectedRecord.is_mismatch ? '错配' : '正常'}}
+          </van-tag>
+        </view>
+        <view class="detail-item detail-item-photo" wx:if="{{selectedRecord.photo_url}}">
+          <text class="detail-label">巡检照片</text>
+          <image 
+            class="detail-photo" 
+            src="{{selectedRecord.photo_url}}" 
+            mode="aspectFill"
+            bindtap="onPhotoTap"
+            data-url="{{selectedRecord.photo_url}}"
+          />
+        </view>
+      </view>
+    </view>
+  </van-popup>
+</view>
+
+<!-- 日期选择弹窗。
+     放在根节点外面：弹层打开时根节点会加 .page-lock（overflow:hidden）锁住背后页面，
+     弹层本身是 position:fixed，挂到根节点外可彻底排除被祖先裁剪的可能。 -->
+<van-popup
+  show="{{datePickerVisible}}"
+  position="bottom"
+  round
+  lock-scroll="{{true}}"
+  custom-class="date-picker-popup"
+  bind:close="onDatePickerClose"
+>
+  <view class="dp-shell" catch:touchmove="noop">
+    <view class="dp-toolbar">
+      <view
+        class="dp-toolbar__btn dp-toolbar__btn--cancel"
+        hover-class="dp-toolbar__btn--hover"
+        bindtap="onDatePickerClose"
+      >取消</view>
+      <view class="dp-toolbar__title">选择日期</view>
+      <view
+        class="dp-toolbar__btn dp-toolbar__btn--confirm"
+        hover-class="dp-toolbar__btn--hover"
+        bindtap="onDatePickerConfirm"
+      >确定</view>
+    </view>
+    <view class="dp-preview">当前选中 <text class="dp-preview__value">{{datePickerPreview}}</text></view>
+    <picker-view
+      class="dp-picker"
+      value="{{datePickerIndexes}}"
+      indicator-style="height: 88rpx;"
+      bind:change="onDatePickerViewChange"
+    >
+      <picker-view-column>
+        <view class="dp-col-item" wx:for="{{datePickerYears}}" wx:key="*this">{{item}}年</view>
+      </picker-view-column>
+      <picker-view-column>
+        <view class="dp-col-item" wx:for="{{datePickerMonths}}" wx:key="*this">{{item}}月</view>
+      </picker-view-column>
+      <picker-view-column>
+        <view class="dp-col-item" wx:for="{{datePickerDays}}" wx:key="*this">{{item}}日</view>
+      </picker-view-column>
+    </picker-view>
+  </view>
+</van-popup>
+
+<van-toast id="van-toast" />

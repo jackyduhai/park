@@ -1,0 +1,48 @@
+# PARK 停车场管理系统 - Crontab 定时任务配置
+# 适用于 Laravel 10 应用
+# 安装方式: crontab -e 并粘贴以下内容
+# 或者复制到 /etc/cron.d/park
+
+# ==================== 环境变量 ====================
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
+HOME=/var/www/park
+
+# ==================== Laravel 调度器 ====================
+# 每分钟运行一次调度器，由 Laravel 内部决定执行哪些任务
+* * * * * www-data cd /var/www/park/backend && php artisan schedule:run >> /var/log/cron/park-schedule.log 2>&1
+
+# ==================== 系统监控任务 ====================
+
+# 每天凌晨 0:00 清理过期日志
+0 0 * * * www-data cd /var/www/park/backend && php artisan log:clear --days=30 >> /var/log/cron/park-log-clear.log 2>&1
+
+# 每周日凌晨 2:00 清理过期缓存
+0 2 * * 0 www-data cd /var/www/park/backend && php artisan cache:clear && php artisan config:clear && php artisan view:clear >> /var/log/cron/park-cache-clear.log 2>&1
+
+# 每天凌晨 3:00 备份数据库 (需要安装 spatie/laravel-backup)
+# 0 3 * * * www-data cd /var/www/park/backend && php artisan backup:run --only-db >> /var/log/cron/park-backup.log 2>&1
+
+# 每天凌晨 4:00 优化数据库
+0 4 * * * www-data cd /var/www/park/backend && php artisan db:monitor >> /var/log/cron/park-db-monitor.log 2>&1
+
+# ==================== 队列监控任务 ====================
+# 已于 2026-09-10 注释：QUEUE_CONNECTION=sync 且代码中无任何队列派发点，
+# supervisor.conf 中的队列 worker 已移除（详见该文件说明）
+# 启用异步队列后请恢复以下两行
+
+# 每 5 分钟检查队列状态
+# */5 * * * * www-data cd /var/www/park/backend && php artisan queue:monitor default,high,notifications,exports --max=100 >> /var/log/cron/park-queue-monitor.log 2>&1
+
+# 每小时重启队列工作进程 (防止内存泄漏)
+# 0 * * * * www-data supervisorctl restart park-workers:* >> /var/log/cron/park-queue-restart.log 2>&1
+
+# ==================== 照片归档任务 ====================
+# 注意: 此任务已通过 Laravel Scheduler 在每天凌晨 3:00 执行
+# 如需独立执行，可取消下面注释:
+# 0 3 * * * www-data cd /var/www/park/backend && php artisan photos:archive --force >> /var/log/cron/park-photo-archive.log 2>&1
+
+# ==================== 健康检查 ====================
+
+# 每 10 分钟检查应用健康状态
+*/10 * * * * www-data curl -s -o /dev/null -w "%{http_code}" http://localhost/api/health | grep -q "200" || echo "$(date): Health check failed" >> /var/log/cron/park-health-check.log 2>&1

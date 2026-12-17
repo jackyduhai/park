@@ -1,0 +1,913 @@
+/* 拍照识别页样式 - 使用相机拍摄车牌照片 */
+
+/* 页面根容器 */
+.container {
+  min-height: 100vh;
+  background: #f5f5f5;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+/* ==================== 顶部蓝色区域 ==================== */
+.top-section {
+  background: linear-gradient(180deg, #1989fa 0%, #39b9fa 100%);
+  padding-bottom: 30rpx;
+}
+
+/* 状态栏占位（刘海屏适配） */
+.status-bar {
+  height: 44px;
+  min-height: 44px;
+}
+
+/* 自定义导航栏 */
+.custom-nav {
+  display: flex;
+  align-items: center;
+  height: 88rpx;
+  padding: 0 30rpx;
+  position: relative;
+}
+
+.nav-back {
+  width: 88rpx;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: -30rpx;
+}
+
+.nav-title {
+  flex: 1;
+  text-align: center;
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #fff;
+  margin-right: 58rpx;
+}
+
+/* 顶部车位信息 */
+.header-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 30rpx 0;
+}
+
+.space-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.space-label {
+  font-size: 26rpx;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 8rpx;
+}
+
+.space-number {
+  font-size: 48rpx;
+  font-weight: 700;
+  color: #fff;
+}
+
+.area-info {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.area-label {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #fff;
+}
+
+/* ==================== 相机区域 ==================== */
+.camera-section {
+  flex: 1;
+  position: relative;
+  background: #000;
+  min-height: 600rpx;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* 相机加载提示 */
+.camera-loading {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 5;
+}
+
+.loading-text {
+  margin-top: 20rpx;
+  font-size: 28rpx;
+  color: #fff;
+}
+
+/* 相机视图 */
+.camera-view {
+  width: 100%;
+  height: 100%;
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+
+/* 取景框 */
+.camera-frame {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 560rpx;
+  height: 320rpx;
+  border: 4rpx solid rgba(255, 255, 255, 0.8);
+  border-radius: 20rpx;
+}
+
+.frame-corner {
+  position: absolute;
+  width: 40rpx;
+  height: 40rpx;
+  border-color: #1989fa;
+  border-style: solid;
+}
+
+.frame-tl {
+  top: -4rpx;
+  left: -4rpx;
+  border-width: 6rpx 0 0 6rpx;
+}
+
+.frame-tr {
+  top: -4rpx;
+  right: -4rpx;
+  border-width: 6rpx 6rpx 0 0;
+}
+
+.frame-bl {
+  bottom: -4rpx;
+  left: -4rpx;
+  border-width: 0 0 6rpx 6rpx;
+}
+
+.frame-br {
+  bottom: -4rpx;
+  right: -4rpx;
+  border-width: 0 6rpx 6rpx 0;
+}
+
+.frame-tips {
+  position: absolute;
+  bottom: -50rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 28rpx;
+  color: rgba(255, 255, 255, 0.9);
+  white-space: nowrap;
+  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.5);
+}
+
+/* 底部操作按钮区域 - 悬浮在相机上 */
+.camera-controls {
+  position: absolute;
+  bottom: 60rpx;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 10;
+}
+
+/* 拍照按钮 */
+.capture-btn {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 6rpx solid #fff;
+  margin-bottom: 16rpx;
+}
+
+.capture-btn-inner {
+  width: 130rpx;
+  height: 130rpx;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.capture-btn:active {
+  transform: scale(0.95);
+}
+
+.capture-text {
+  font-size: 28rpx;
+  color: #fff;
+  margin-bottom: 20rpx;
+  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.5);
+}
+
+/* 手动录入按钮 */
+.manual-btn {
+  background: rgba(0, 0, 0, 0.5);
+  border: 2rpx solid rgba(255, 255, 255, 0.5);
+  border-radius: 50rpx;
+  padding: 20rpx 60rpx;
+  margin-top: 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.manual-btn text {
+  font-size: 30rpx;
+  color: #fff;
+}
+
+/* 相册选择 */
+.album-btn {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.album-btn text {
+  font-size: 28rpx;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* ==================== 拍照后预览区域 ==================== */
+.preview-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: #323233;
+}
+
+.preview-image-container {
+  flex: 1;
+  position: relative;
+  background: #1a1a1a;
+  min-height: 400rpx;
+  max-height: 60vh;
+}
+
+.preview-image {
+  width: 100%;
+  height: 100%;
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  background-color: #2a2a2a;
+  opacity: 1;
+}
+
+/* 底部重拍按钮条 */
+.retake-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 100rpx;
+  background: rgba(255, 255, 255, 0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  border-top: 1rpx solid #e5e5e5;
+}
+
+.retake-bar text {
+  font-size: 30rpx;
+  color: #646566;
+}
+
+.retake-bar:active {
+  background: #ebedf0;
+}
+
+/* ==================== 识别结果区域 ==================== */
+.result-section {
+  padding: 30rpx;
+  background: #fff;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  margin-top: -20rpx;
+}
+
+.recognizing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40rpx 0;
+}
+
+.recognizing-text {
+  margin-top: 20rpx;
+  font-size: 30rpx;
+  color: #646566;
+}
+
+.recognize-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40rpx 0;
+}
+
+.error-text {
+  margin-top: 20rpx;
+  font-size: 32rpx;
+  color: #323233;
+}
+
+.error-subtext {
+  margin-top: 12rpx;
+  font-size: 26rpx;
+  color: #969799;
+}
+
+.retake-action-btn {
+  margin-top: 30rpx;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  background: #1989fa;
+  padding: 20rpx 40rpx;
+  border-radius: 40rpx;
+}
+
+.retake-action-btn text {
+  font-size: 30rpx;
+  color: #fff;
+}
+
+/* 车牌输入 */
+.plate-input-section {
+  margin-bottom: 30rpx;
+}
+
+.input-label {
+  display: block;
+  font-size: 28rpx;
+  color: #646566;
+  margin-bottom: 16rpx;
+}
+
+.plate-input {
+  width: 100%;
+  height: 100rpx;
+  border: 2rpx solid #e5e5e5;
+  border-radius: 16rpx;
+  padding: 0 30rpx;
+  font-size: 36rpx;
+  text-align: center;
+  letter-spacing: 4rpx;
+  box-sizing: border-box;
+}
+
+.input-tips {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: #969799;
+  text-align: center;
+}
+
+/* 错配警告 */
+.mismatch-warning {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  background: #fff2f0;
+  border: 2rpx solid #ffccc7;
+  border-radius: 12rpx;
+  padding: 20rpx 24rpx;
+}
+
+.mismatch-warning text {
+  font-size: 28rpx;
+  color: #cf1322;
+  flex: 1;
+}
+
+/* ==================== 底部操作按钮 ==================== */
+.action-section {
+  display: flex;
+  gap: 20rpx;
+  padding: 20rpx 30rpx 40rpx;
+  background: #fff;
+}
+
+.action-btn {
+  flex: 1;
+  /* 与全局提交按钮契约对齐：高 96rpx、胶囊圆角 48rpx、字号 36rpx */
+  height: var(--btn-height);
+  border-radius: var(--radius-btn);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.action-btn text {
+  font-size: var(--font-title);
+  font-weight: 600;
+}
+
+.cancel-btn {
+  background: #f5f5f5;
+}
+
+.cancel-btn text {
+  color: #646566;
+}
+
+.confirm-btn {
+  /* 主操作统一用提交主色（橙），不再单独用绿色，保证跨页预期一致 */
+  background: var(--color-submit);
+}
+
+.confirm-btn text {
+  color: #fff;
+}
+
+.confirm-btn.loading {
+  opacity: 0.7;
+}
+
+/* ==================== 手动录入模式 ==================== */
+.manual-input-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: #f5f5f5;
+}
+
+/* 手动录入模式拍照区域 */
+.manual-photo-area {
+  flex: 1;
+  margin: 20rpx 0;
+  overflow: hidden;
+  background: #323233;
+  min-height: 300rpx;
+  max-height: 50vh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 未拍照状态 - 占位符 */
+.manual-photo-placeholder {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  padding: 40rpx 0;
+}
+
+.placeholder-icon {
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: 50%;
+  background: #e6f2ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24rpx;
+}
+
+.placeholder-icon:active {
+  background: #d4e9ff;
+  transform: scale(0.98);
+}
+
+.placeholder-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #323233;
+  margin-bottom: 12rpx;
+}
+
+.placeholder-desc {
+  font-size: 26rpx;
+  color: #969799;
+}
+
+/* 手动录入模式相机包装器 */
+.manual-camera-wrapper {
+  flex: 1;
+  position: relative;
+  background: #000;
+}
+
+.manual-camera-active {
+  width: 100%;
+  height: 100%;
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+
+.manual-camera-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 40rpx;
+  background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20rpx;
+  z-index: 10;
+}
+
+.overlay-tips {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 28rpx;
+}
+
+.cancel-photo-btn {
+  padding: 16rpx 40rpx;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 40rpx;
+}
+
+.cancel-photo-btn text {
+  color: #fff;
+  font-size: 28rpx;
+}
+
+.cancel-photo-btn:active {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* 手动录入模式已拍照片预览 */
+.manual-photo-preview {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: #1a1a1a;
+  position: relative;
+}
+
+.manual-photo-preview .preview-img {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 300rpx;
+  background-color: #2a2a2a;
+  display: block;
+  opacity: 1;
+}
+
+/* 图片加载中占位 */
+.photo-loading-placeholder {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.photo-loading-placeholder .loading-text {
+  margin-top: 20rpx;
+  font-size: 28rpx;
+  color: #969799;
+}
+
+/* 图片加载失败遮罩 */
+.photo-error-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.7);
+  padding: 40rpx 60rpx;
+  border-radius: 16rpx;
+}
+
+.photo-error-overlay .error-text {
+  margin-top: 16rpx;
+  font-size: 28rpx;
+  color: #fff;
+}
+
+.photo-error-overlay .retry-btn {
+  margin-top: 30rpx;
+  padding: 16rpx 40rpx;
+  background: #1989fa;
+  border-radius: 8rpx;
+}
+
+.photo-error-overlay .retry-btn text {
+  color: #fff;
+  font-size: 28rpx;
+}
+
+/* 手动录入模式底部重拍条 */
+.manual-retake-bar {
+  height: 100rpx;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  border-top: 1rpx solid #e5e5e5;
+}
+
+.manual-retake-bar text {
+  font-size: 30rpx;
+  color: #646566;
+}
+
+.manual-retake-bar:active {
+  background: #f5f5f5;
+}
+
+/* ==================== 离线提示 ==================== */
+.offline-tip {
+  position: absolute;
+  top: 20rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 12rpx 24rpx;
+  border-radius: 30rpx;
+  z-index: 50;
+}
+
+.offline-tip text {
+  font-size: 24rpx;
+  color: #fff;
+}
+
+/* ==================== 待同步提示 ==================== */
+.pending-sync-tip {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  background: #fff7e6;
+  border: 2rpx solid #ffd591;
+  border-radius: 12rpx;
+  padding: 16rpx 24rpx;
+  margin-bottom: 20rpx;
+}
+
+.pending-sync-tip text {
+  font-size: 26rpx;
+  color: #fa8c16;
+}
+
+.sync-btn {
+  margin-left: auto;
+  background: #1989fa;
+  padding: 12rpx 24rpx;
+  border-radius: 8rpx;
+}
+
+.sync-btn text {
+  font-size: 26rpx;
+  color: #fff;
+}
+
+/* ==================== 分段式车牌输入样式 ==================== */
+
+/* 分段式车牌容器 */
+.plate-segment-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  padding: 20rpx;
+  background: #f8f9fa;
+  border-radius: 12rpx;
+  border: 2rpx solid #e8e8e8;
+  margin: 20rpx 0;
+}
+
+/* 单个分段 */
+.plate-segment {
+  min-width: 80rpx;
+  height: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border-radius: 8rpx;
+  border: 2rpx solid #ddd;
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #323233;
+}
+
+.plate-segment.placeholder {
+  color: #969799;
+  font-weight: normal;
+}
+
+.plate-segment.number-segment {
+  min-width: 200rpx;
+  padding: 0 20rpx;
+}
+
+/* 选择器弹窗样式 */
+.picker-popup {
+  background: #fff;
+}
+
+.picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 32rpx;
+  border-bottom: 2rpx solid var(--color-divider);
+}
+
+.picker-title {
+  font-size: var(--font-title);
+  font-weight: 600;
+  color: #323233;
+}
+
+.picker-close {
+  padding: 10rpx;
+}
+
+.picker-content {
+  padding: 30rpx;
+  max-height: 600rpx;
+  overflow-y: auto;
+}
+
+/* 省份网格 */
+.province-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 20rpx;
+}
+
+.province-item {
+  height: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5f5f5;
+  border-radius: 8rpx;
+  font-size: 32rpx;
+  color: #323233;
+}
+
+.province-item.active {
+  background: #07c160;
+  color: #fff;
+}
+
+/* 城市网格 */
+.city-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 20rpx;
+}
+
+.city-item {
+  height: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5f5f5;
+  border-radius: 8rpx;
+  font-size: 32rpx;
+  color: #323233;
+}
+
+.city-item.active {
+  background: #07c160;
+  color: #fff;
+}
+
+/* 键盘弹窗样式 */
+.keyboard-popup {
+  background: #fff;
+}
+
+.keyboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 30rpx;
+  border-bottom: 2rpx solid #eee;
+}
+
+.keyboard-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #323233;
+}
+
+.keyboard-close {
+  padding: 10rpx 20rpx;
+}
+
+.keyboard-close text {
+  font-size: 28rpx;
+  color: #07c160;
+}
+
+/* 键盘预览 */
+.keyboard-preview {
+  padding: 30rpx;
+  background: #f8f9fa;
+  text-align: center;
+}
+
+.preview-plate {
+  font-size: 48rpx;
+  font-weight: 600;
+  color: #323233;
+  letter-spacing: 4rpx;
+}
+
+/* 键盘内容 */
+.keyboard-content {
+  padding: 20rpx;
+  background: #d1d5db;
+}
+
+.keyboard-row {
+  display: flex;
+  justify-content: center;
+  gap: 10rpx;
+  margin-bottom: 10rpx;
+}
+
+.key-item {
+  width: 70rpx;
+  height: 90rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border-radius: 8rpx;
+  font-size: 32rpx;
+  color: #323233;
+  box-shadow: 0 2rpx 4rpx rgba(0,0,0,0.1);
+}
+
+.key-item:active {
+  background: #e8e8e8;
+}
+
+.key-item.delete-key {
+  width: 100rpx;
+  background: #ee0a24;
+}
+
+.key-item.delete-key:active {
+  background: #ff7875;
+}
+
+.key-item.done-key {
+  width: 120rpx;
+  background: #07c160;
+  color: #fff;
+}
+
+.key-item.done-key:active {
+  background: #06ad56;
+}

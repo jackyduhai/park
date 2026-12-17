@@ -1,0 +1,164 @@
+/* 关于我们页面样式 */
+.about-container {
+  min-height: 100vh;
+  background: #f5f5f5;
+}
+
+.about-content {
+  padding-bottom: calc(160rpx + constant(safe-area-inset-bottom));
+  padding-bottom: calc(160rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+/* ==================== 响应式适配 ==================== */
+/* 平板设备适配 */
+@media screen and (min-width: 768px) {
+  .info-section {
+    max-width: 600rpx;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  
+  .footer {
+    max-width: 600rpx;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+/* 小屏设备适配 */
+@media screen and (max-width: 375px) {
+  .logo-section {
+    padding: 32rpx 32rpx 60rpx;
+  }
+  
+  .app-name {
+    font-size: 36rpx;
+  }
+  
+  .app-version {
+    font-size: 26rpx;
+  }
+  
+  .info-section {
+    margin: 24rpx;
+  }
+  
+  .info-section .van-cell {
+    padding: 32rpx 24rpx !important;
+  }
+}
+
+/* 状态栏占位（刘海屏适配） */
+.status-bar {
+  height: 44px;
+  min-height: 44px;
+}
+
+/* 自定义导航栏 */
+.custom-nav {
+  display: flex;
+  align-items: center;
+  height: 88rpx;
+  padding: 0 30rpx;
+  position: relative;
+}
+
+.nav-back {
+  width: 80rpx;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.nav-title {
+  font-size: 40rpx;
+  font-weight: 600;
+  color: #ffffff;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* Logo区域 - 不再单独设置背景，继承top-section的背景 */
+.logo-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40rpx 40rpx 80rpx;
+}
+
+.app-name {
+  font-size: 40rpx;
+  font-weight: bold;
+  color: #ffffff;
+  margin-top: 24rpx;
+}
+
+.app-version {
+  font-size: 28rpx;
+  color: rgba(255, 255, 255, 0.8);
+  margin-top: 12rpx;
+}
+
+/* 信息区域 - 与profile页面menu-section风格统一 */
+.info-section {
+  margin: 32rpx;
+  background: #ffffff;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
+}
+
+/* 调整菜单项高度 - 与profile页面统一 */
+.info-section .van-cell {
+  padding: 36rpx 32rpx !important;
+}
+
+.info-section .van-cell__title {
+  font-size: 34rpx !important;
+  color: #323233;
+}
+
+.info-section .van-cell__left-icon-wrap {
+  font-size: 40rpx !important;
+  margin-right: 20rpx !important;
+}
+
+/* 底部版权 */
+.footer {
+  display: flex;
+  justify-content: center;
+  padding: 48rpx 32rpx;
+}
+
+.copyright {
+  font-size: 26rpx;
+  color: #969799;
+}
+
+/* 顶部蓝色区域 - 包含状态栏、导航栏和Logo，统一背景 */
+.top-section {
+  background: linear-gradient(180deg, #1989fa 0%, #39b9fa 100%);
+  padding-bottom: 0;
+}
+
+/* 加载中状态 */
+.loading-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80rpx 32rpx;
+  background: #ffffff;
+  margin: 32rpx;
+  border-radius: var(--radius-card);
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #969799;
+  margin-top: 20rpx;
+}

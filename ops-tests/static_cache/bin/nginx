@@ -1,0 +1,9 @@
+#!/bin/bash
+# 假 nginx：仅用于本地验证脚本流程，不解析真实配置
+if [ "${1:-}" = "-t" ]; then
+  echo "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok"
+  echo "nginx: configuration file /etc/nginx/nginx.conf test is successful"
+  exit 0
+fi
+echo "fake nginx: reload skipped"
+exit 0

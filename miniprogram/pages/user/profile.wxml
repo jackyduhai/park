@@ -1,0 +1,80 @@
+<!-- 个人中心页 -->
+<view class="profile-container">
+  <!-- 顶部蓝色区域 -->
+  <view class="top-section">
+    <!-- 状态栏占位（刘海屏适配） -->
+    <view class="status-bar"></view>
+
+    <!-- 用户信息卡片 -->
+    <view class="user-card">
+      <view class="avatar-wrapper">
+        <image
+          class="avatar"
+          src="{{userInfo.avatar || '/images/tabbar/头像.png'}}"
+          mode="aspectFill"
+        />
+      </view>
+      <view class="user-info">
+        <text class="user-name">{{userInfo.name}}</text>
+        <text class="user-phone">{{userInfo.phone}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 功能列表 - 仅保留设置和关于我们 -->
+  <view class="menu-section">
+    <van-cell-group>
+      <!-- 设置 -->
+      <van-cell
+        title="设置"
+        icon="setting-o"
+        is-link
+        bind:click="onShowSettings"
+      />
+
+      <!-- 关于我们 -->
+      <van-cell
+        title="关于我们"
+        icon="info-o"
+        is-link
+        bind:click="onGoToAbout"
+      />
+    </van-cell-group>
+  </view>
+
+  <!-- 退出登录按钮 -->
+  <view class="logout-section">
+    <view class="logout-btn" bind:tap="onLogout">
+      <van-icon name="close-circle-o" size="32rpx" color="#ee0a24" />
+      <text class="logout-text">退出登录</text>
+    </view>
+  </view>
+</view>
+
+<!-- 设置弹窗 - 仅保留重置密码 -->
+<van-popup
+  show="{{showSettings}}"
+  position="bottom"
+  round
+  custom-class="settings-popup"
+  bind:close="onCloseSettings"
+>
+  <view class="popup-header">
+    <text class="popup-title">设置</text>
+    <van-icon name="cross" size="40rpx" color="#999" bind:click="onCloseSettings" />
+  </view>
+
+  <view class="settings-content">
+    <!-- 重置密码 -->
+    <view class="setting-item" bind:tap="onResetPassword">
+      <view class="setting-info">
+        <text class="setting-label">重置密码</text>
+        <text class="setting-desc">修改您的登录密码</text>
+      </view>
+      <van-icon name="arrow" size="32rpx" color="#999" />
+    </view>
+  </view>
+</van-popup>
+
+<van-toast id="van-toast" />
+<van-dialog id="van-dialog" />

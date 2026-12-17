@@ -1,0 +1,148 @@
+===========================================
+智慧停车巡检系统 - 后端部署说明
+===========================================
+
+一、服务器环境要求
+------------------
+- PHP >= 8.1
+- MySQL >= 5.7 或 MariaDB >= 10.3
+- Nginx 或 Apache
+- Composer (PHP包管理器)
+- SSL证书（微信小程序必需HTTPS）
+
+二、宝塔面板部署步骤
+--------------------
+
+1. 创建网站
+   - 登录宝塔面板
+   - 网站 → 添加站点
+   - 输入域名（如：api.yourdomain.com）
+   - 选择PHP版本 >= 8.1
+   - 数据库：创建MySQL数据库
+
+2. 上传代码
+   - 进入网站目录（如：/www/wwwroot/api.yourdomain.com）
+   - 上传本压缩包并解压
+   - 确保文件在网站根目录
+
+3. 配置伪静态（Nginx）
+   点击"伪静态"，选择"laravel5"，或添加以下内容：
+
+   location / {
+       try_files $uri $uri/ /index.php?$query_string;
+   }
+   
+   location ~ \.php$ {
+       fastcgi_pass unix:/tmp/php-cgi-81.sock;
+       fastcgi_index index.php;
+       include fastcgi_params;
+       fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+   }
+
+4. 安装PHP依赖
+   在宝塔终端执行：
+   cd /www/wwwroot/api.yourdomain.com
+   composer install --no-dev --optimize-autoloader
+
+5. 配置环境变量
+   - 复制 .env.example 为 .env
+   - 编辑 .env 文件，填写以下配置：
+
+   APP_NAME=智慧停车巡检系统
+   APP_ENV=production
+   APP_KEY=  # 执行 php artisan key:generate 自动生成
+   APP_DEBUG=false
+   APP_URL=https://api.yourdomain.com
+
+   # 数据库配置
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=你的数据库名
+   DB_USERNAME=你的数据库用户名
+   DB_PASSWORD=你的数据库密码
+
+   # 百度OCR配置
+   BAIDU_OCR_API_KEY=你的百度OCR_API_KEY
+   BAIDU_OCR_SECRET_KEY=你的百度OCR_SECRET_KEY
+
+   # 微信小程序配置
+   WECHAT_MINI_PROGRAM_APPID=你的小程序APPID
+   WECHAT_MINI_PROGRAM_SECRET=你的小程序SECRET
+
+6. 生成应用密钥
+   php artisan key:generate
+
+7. 运行数据库迁移
+   php artisan migrate
+
+8. 创建存储链接
+   php artisan storage:link
+
+9. 设置目录权限
+   chmod -R 755 storage bootstrap/cache
+   chown -R www:www storage bootstrap/cache
+
+10. 配置SSL证书
+    - 点击"SSL"
+    - 申请Let's Encrypt免费证书
+    - 强制HTTPS：开启
+
+11. 优化配置（生产环境）
+    php artisan config:cache
+    php artisan route:cache
+    php artisan view:cache
+
+三、测试部署
+-----------
+浏览器访问：
+https://api.yourdomain.com/api/areas
+
+应该返回JSON格式的区域列表数据。
+
+四、微信小程序配置
+------------------
+登录微信公众平台 → 开发 → 开发设置：
+
+request合法域名: https://api.yourdomain.com
+uploadFile合法域名: https://api.yourdomain.com
+downloadFile合法域名: https://api.yourdomain.com
+
+五、常见问题
+-----------
+
+1. 500错误
+   - 检查storage目录权限
+   - 查看storage/logs/laravel.log错误日志
+
+2. 数据库连接失败
+   - 检查.env数据库配置
+   - 确认数据库已创建
+   - 检查数据库用户权限
+
+3. 图片上传失败
+   - 检查storage/app/public目录权限
+   - 确认php.ini中upload_max_filesize设置
+
+4. CORS错误
+   - 检查config/cors.php配置
+   - 确认Access-Control-Allow-Origin包含小程序域名
+
+六、重要文件说明
+---------------
+
+- .env              环境配置文件（需要手动创建）
+- composer.json     PHP依赖定义
+- artisan           Laravel命令行工具
+- public/           Web根目录（指向这里）
+- storage/          存储目录（需要可写权限）
+- database/         数据库迁移文件
+
+七、技术支持
+-----------
+如有问题，请检查：
+1. Laravel日志：storage/logs/laravel.log
+2. Nginx错误日志：/var/log/nginx/error.log
+3. PHP错误日志：/var/log/php-fpm/error.log
+
+===========================================

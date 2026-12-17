@@ -1,0 +1,123 @@
+{
+    "generated_at": "2026-12-17 15:12:26",
+    "note": "SQLite :memory: 基线。queries\/bytes 为与库无关的硬指标；ms 仅供横向参考。",
+    "dataset": {
+        "areas": 6,
+        "spaces_per_area": 20,
+        "today_inspections": 60
+    },
+    "endpoints": [
+        {
+            "label": "GET \/api\/areas（3 区）",
+            "status": 200,
+            "queries": 6,
+            "bytes": 566,
+            "ms": 5.3
+        },
+        {
+            "label": "GET \/api\/areas（6 区）",
+            "status": 200,
+            "queries": 6,
+            "bytes": 1091,
+            "ms": 5.7
+        },
+        {
+            "label": "GET \/api\/areas\/A区\/spaces",
+            "status": 200,
+            "queries": 7,
+            "bytes": 2372,
+            "ms": 3.8
+        },
+        {
+            "label": "GET \/api\/spaces\/search?keyword=基线",
+            "status": 200,
+            "queries": 6,
+            "bytes": 2141,
+            "ms": 2.8
+        },
+        {
+            "label": "GET \/api\/inspections",
+            "status": 200,
+            "queries": 6,
+            "bytes": 6954,
+            "ms": 2.5
+        },
+        {
+            "label": "GET \/api\/inspections\/statistics",
+            "status": 200,
+            "queries": 4,
+            "bytes": 102,
+            "ms": 1.9
+        },
+        {
+            "label": "GET \/api\/leases\/my",
+            "status": 200,
+            "queries": 6,
+            "bytes": 7469,
+            "ms": 3.5
+        },
+        {
+            "label": "GET \/api\/user\/inspections?space_id=A区-001",
+            "status": 200,
+            "queries": 8,
+            "bytes": 1292,
+            "ms": 2.8
+        },
+        {
+            "label": "GET \/api\/user\/inspections\/grouped?space_id=A区-001",
+            "status": 200,
+            "queries": 4,
+            "bytes": 336,
+            "ms": 2
+        },
+        {
+            "label": "GET \/api\/messages",
+            "status": 200,
+            "queries": 5,
+            "bytes": 131,
+            "ms": 2.2
+        },
+        {
+            "label": "GET \/api\/messages\/unread-count",
+            "status": 200,
+            "queries": 3,
+            "bytes": 51,
+            "ms": 1
+        },
+        {
+            "label": "GET \/api\/user\/leases（无分页）",
+            "status": 200,
+            "queries": 4,
+            "bytes": 1841,
+            "ms": 2.3
+        },
+        {
+            "label": "GET \/api\/inspector\/leave-requests\/spaces（无分页，limit 300）",
+            "status": 200,
+            "queries": 4,
+            "bytes": 785,
+            "ms": 2.3
+        },
+        {
+            "label": "车主首页旧模式：6 次单车位 grouped 请求",
+            "status": 200,
+            "queries": 24,
+            "bytes": 0,
+            "ms": 9.7
+        },
+        {
+            "label": "车主首页新模式：1 次批量 grouped（6 车位）",
+            "status": 200,
+            "queries": 4,
+            "bytes": 414,
+            "ms": 1.7
+        }
+    ],
+    "service_get_expired_leases": {
+        "queries": 1,
+        "returned": 0,
+        "total_leases_in_db": 6,
+        "ms": 0.2,
+        "diagnosis": "查询 1 条、命中 0 条（库内租约总量 6 条）。优化后为 SQL 层条件过滤，命中为 0 时不再把全表读进内存。"
+    }
+}

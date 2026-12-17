@@ -1,0 +1,78 @@
+<!-- 车位列表页 WXML -->
+<!-- 展示指定区域的车位列表，支持筛选、搜索、分页加载 -->
+
+<view class="container">
+  <!-- 顶部蓝色区域：本页为局部滚动布局（头部在 scroll-view 之外），
+       导航无需 fixed；整段头部共享同一渐变，避免 fixed 层与渐变层之间露出接缝亮线 -->
+  <view class="top-section">
+    <view class="nav-fixed-wrap nav-fixed-wrap--brand">
+    <view class="status-bar"></view>
+    
+    <!-- 自定义导航栏 -->
+    <view class="custom-nav">
+      <view class="nav-back" bindtap="onBack">
+        <van-icon name="arrow-left" size="44rpx" color="#fff" />
+      </view>
+      <text class="nav-title">{{areaName}} - 车位列表</text>
+    </view>
+  </view>
+
+    <!-- 自定义Tab状态筛选 -->
+    <view class="custom-tabs">
+      <scroll-view class="tabs-scroll" scroll-x enhanced show-scrollbar="false">
+        <view class="tabs-list">
+          <view 
+            class="tab-item {{currentFilter === item.key ? 'active' : ''}}"
+            wx:for="{{filterTabs}}"
+            wx:key="key"
+            bindtap="onTabChange"
+            data-name="{{item.key}}"
+          >
+            {{item.label}}
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 车位内容区：scroll-view 自定义下拉刷新（原生下拉会连头部一起拉动） -->
+  <scroll-view class="space-scroll" scroll-y refresher-enabled refresher-triggered="{{isRefreshing}}" bindrefresherrefresh="onRefresh" refresher-default-style="black">
+  <view class="space-grid">
+    <view
+      class="space-item {{item.status}}"
+      wx:for="{{spaceList}}"
+      wx:key="space_id"
+      bindtap="onSpaceClick"
+      data-space="{{item}}"
+    >
+      <!-- 车位号 -->
+      <text class="space-number">{{item.space_id}}</text>
+      
+      <!-- 状态文本 -->
+      <text class="status-text" style="color: {{statusColors[item.status]}}">
+        {{statusText[item.status]}}
+      </text>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-section" wx:if="{{loading}}">
+    <van-loading type="spinner" size="40rpx" color="#1989fa" />
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- 没有更多数据 -->
+  <view class="no-more" wx:if="{{!hasMore && spaceList.length > 0 && !loading}}">
+    <van-divider contentPosition="center" customStyle="color: #999; font-size: 28rpx;">
+      没有更多了
+    </van-divider>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{!loading && spaceList.length === 0}}">
+    <van-empty description="暂无车位数据" />
+  </view>
+  </scroll-view>
+</view>
+
+<van-toast id="van-toast" />

@@ -1,0 +1,104 @@
+<!-- 我的闲置申报列表页面：车主查看自己的闲置申报记录 -->
+<view class="container">
+  <!-- 顶部导航 -->
+  <view class="nav-fixed-wrap">
+    <view class="status-bar" style="height: {{ statusBarHeight }}px;"></view>
+    <view class="custom-nav">
+      <view class="nav-back" bindtap="onBack">
+        <van-icon name="arrow-left" size="44rpx" color="#ffffff" />
+      </view>
+      <text class="nav-title">我的闲置申报</text>
+      <view class="nav-placeholder"></view>
+    </view>
+  </view>
+  <view class="nav-spacer" style="height: calc({{ statusBarHeight }}px + 88rpx);"></view>
+
+  <!-- 筛选区域 -->
+  <view class="filter-bar">
+    <text class="filter-title">申报记录</text>
+    <view class="filter-actions">
+      <view class="filter-btn" bindtap="onShowFilter">
+        <text class="filter-btn-text">{{ filterText }}</text>
+        <van-icon name="arrow-down" size="28rpx" color="#666666" />
+      </view>
+      <text class="filter-reset" wx:if="{{ hasFilter }}" bindtap="onResetFilter">重置</text>
+    </view>
+  </view>
+
+  <!-- 年月选择弹窗
+       关闭交互用 picker 工具栏自带的「取消」，不再使用 popup 的 closeable，
+       否则右上角关闭图标会压住工具栏的「确认」按钮；
+       默认定位由 pickerColumns 各项的 defaultIndex 承担
+       （van-picker 的 default-index 属性仅对单列生效）。 -->
+  <van-popup wx:if="{{ showFilterPopup }}" show="{{ showFilterPopup }}" position="bottom" round bind:close="onCloseFilter">
+    <van-picker
+      show-toolbar
+      title="选择年月"
+      columns="{{ pickerColumns }}"
+      bind:confirm="onFilterConfirm"
+      bind:cancel="onCloseFilter"
+    />
+  </van-popup>
+
+  <!-- 加载中 -->
+  <view class="loading-state" wx:if="{{ loading }}">
+    <van-loading type="spinner" color="#1989fa" size="48rpx" />
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:elif="{{ !loading && list.length === 0 }}">
+    <van-empty description="暂无申报记录" />
+    <text class="empty-text">在车位卡片中点击「闲置申报」提交</text>
+  </view>
+
+  <!-- 申报列表 -->
+  <view class="list" wx:if="{{ list.length > 0 }}">
+    <view class="report-card" wx:for="{{ list }}" wx:key="request_id">
+      <!-- 顶部：状态 + 时间 -->
+      <view class="card-header">
+        <van-tag plain type="{{ item.status === 'approved' ? 'success' : (item.status === 'pending' ? 'warning' : 'danger' ) }}">
+          {{ item.status_text }}
+        </van-tag>
+        <text class="card-time">{{ item.created_at_text }}</text>
+      </view>
+
+      <!-- 内容：车位 + 上报方式 + 日期区间 + 天数 -->
+      <view class="card-body">
+        <view class="row">
+          <text class="label">车位</text>
+          <text class="value">{{ item.space_id }}</text>
+        </view>
+        <view class="row">
+          <text class="label">上报方式</text>
+          <text class="value">{{ item.reporter_type_text || '车主自助' }}</text>
+        </view>
+        <view class="row">
+          <text class="label">闲置期</text>
+          <text class="value">{{ item.date_range }}</text>
+        </view>
+        <view class="row">
+          <text class="label">天数</text>
+          <text class="value">{{ item.days }} 天</text>
+        </view>
+        <view class="row" wx:if="{{ item.reason }}">
+          <text class="label">原因</text>
+          <text class="value">{{ item.reason }}</text>
+        </view>
+      </view>
+
+      <!-- 审批反馈 -->
+      <view class="card-footer" wx:if="{{ item.review_note }}">
+        <van-icon name="comment-o" size="28rpx" color="#999" />
+        <text class="footer-text">{{ item.review_note }}</text>
+      </view>
+
+      <!-- 底部操作 -->
+      <view class="card-actions" wx:if="{{ item.status === 'pending' }}">
+        <van-button type="danger" size="small" plain custom-class="cancel-btn" bindtap="onCancel" data-id="{{ item.request_id }}">
+          取消申报
+        </van-button>
+      </view>
+    </view>
+  </view>
+</view>
