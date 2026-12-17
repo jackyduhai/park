@@ -1,9 +1,9 @@
 const fs = require('fs'), path = require('path');
-const root = 'D:/Trea/PARK/backend/app';
+const root = '/absolute/path/to/PARK/backend/app';
 function walk(d, out = []) { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); const st = fs.statSync(p); if (st.isDirectory()) walk(p, out); else if (f.endsWith('.php')) out.push(p); } return out; }
 
-// 模式E：catch(RuntimeException) 先于其子类 ModelNotFoundException
-console.log('== 模式E: catch 顺序 ==');
+// 妯″紡E锛歝atch(RuntimeException) 鍏堜簬鍏跺瓙绫?ModelNotFoundException
+console.log('== 妯″紡E: catch 椤哄簭 ==');
 for (const f of walk(root + '/Http/Controllers')) {
   const s = fs.readFileSync(f, 'utf8');
   const re = /catch\s*\(\s*(\\?[A-Za-z\\]+)/g;
@@ -17,8 +17,7 @@ for (const f of walk(root + '/Http/Controllers')) {
   }
 }
 
-// 模式H：currentAccessToken 直调（自定义认证链路下恒 null）
-console.log('== 模式H: currentAccessToken ==');
+// 妯″紡H锛歝urrentAccessToken 鐩磋皟锛堣嚜瀹氫箟璁よ瘉閾捐矾涓嬫亽 null锛?console.log('== 妯″紡H: currentAccessToken ==');
 for (const f of walk(root)) {
   const s = fs.readFileSync(f, 'utf8');
   const lines = s.split('\n');
@@ -29,19 +28,19 @@ for (const f of walk(root)) {
   });
 }
 
-// 模式A：前端 area/space 拼接复查
-console.log('== 模式A: 车位名拼接（应无） ==');
-const mpRoot = 'D:/Trea/PARK/miniprogram/pages';
+// 妯″紡A锛氬墠绔?area/space 鎷兼帴澶嶆煡
+console.log('== 妯″紡A: 杞︿綅鍚嶆嫾鎺ワ紙搴旀棤锛?==');
+const mpRoot = '/absolute/path/to/PARK/miniprogram/pages';
 function walkMp(d, out = []) { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); const st = fs.statSync(p); if (st.isDirectory()) walkMp(p, out); else out.push(p); } return out; }
 for (const f of walkMp(mpRoot)) {
   if (!/\.wxml$|\.js$/.test(f)) continue;
   const s = fs.readFileSync(f, 'utf8');
-  if (/area\s*\}\}\s*-\s*\{\{|area \|\| ''\} \-|' · ' \+|\+ '（' \+|\? ' · '/.test(s)) console.log('HIT:', f.replace(/\\/g, '/'));
+  if (/area\s*\}\}\s*-\s*\{\{|area \|\| ''\} \-|' 路 ' \+|\+ '锛? \+|\? ' 路 '/.test(s)) console.log('HIT:', f.replace(/\\/g, '/'));
 }
 
-// 模式B：wxss 小屏媒体查询覆盖导航/头部
-console.log('== 模式B: @media 内覆盖头部/导航 ==');
-for (const f of walkMp('D:/Trea/PARK/miniprogram/pages').filter(x => x.endsWith('.wxss'))) {
+// 妯″紡B锛歸xss 灏忓睆濯掍綋鏌ヨ瑕嗙洊瀵艰埅/澶撮儴
+console.log('== 妯″紡B: @media 鍐呰鐩栧ご閮?瀵艰埅 ==');
+for (const f of walkMp('/absolute/path/to/PARK/miniprogram/pages').filter(x => x.endsWith('.wxss'))) {
   const s = fs.readFileSync(f, 'utf8');
   const re = /@media[^{]*\(max-width[^{]*\{([\s\S]*?)\n\}/g;
   let m;
@@ -50,9 +49,8 @@ for (const f of walkMp('D:/Trea/PARK/miniprogram/pages').filter(x => x.endsWith(
   }
 }
 
-// 模式L：弹窗内 scroll-view 依赖 max-height 弹性容器
-console.log('== 模式L: 弹窗滚动结构 ==');
-for (const f of walkMp('D:/Trea/PARK/miniprogram/pages').filter(x => x.endsWith('.wxss'))) {
+// 妯″紡L锛氬脊绐楀唴 scroll-view 渚濊禆 max-height 寮规€у鍣?console.log('== 妯″紡L: 寮圭獥婊氬姩缁撴瀯 ==');
+for (const f of walkMp('/absolute/path/to/PARK/miniprogram/pages').filter(x => x.endsWith('.wxss'))) {
   const s = fs.readFileSync(f, 'utf8');
   if (/max-height:[^;]*vh/.test(s) && !/height:\s*\d/.test(s)) {
     const hit = s.match(/^[.#][^{]*(?=[^{]*\{[^}]*max-height:\s*\d+vh)/gm);

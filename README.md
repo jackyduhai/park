@@ -137,12 +137,14 @@ PARK/
 cd backend && php vendor/phpunit/phpunit/phpunit
 ```
 
-当前状态：`OK (71 tests, 278 assertions)`
+当前状态：`OK (104 tests, 520 assertions)`
 
 | 套件 | 用例 | 覆盖 |
 |---|---|---|
 | `tests/Feature/EndToEndAcceptanceTest.php` | 49 | 端到端验收，A–J 十组 |
 | `tests/Feature/AuditRegressionTest.php` | 20 | 前六轮审计问题回归 |
+| `tests/Feature/GovernanceRound9Test.php` | 多车位租约、可用性、性能口径回归 |
+| `tests/Feature/CodeReview20261217Test.php` | 4 | 代码梳理轮缺陷回归（active-lease 字段、end_date 空保护、space_no 口径） |
 
 ### 已知测试环境盲区
 

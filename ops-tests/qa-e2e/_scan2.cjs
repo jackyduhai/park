@@ -1,7 +1,7 @@
 const fs = require('fs'), path = require('path');
 function walk(d, out = []) { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); const st = fs.statSync(p); if (st.isDirectory()) walk(p, out); else if (f.endsWith('.php')) out.push(p); } return out; }
 const BS = String.fromCharCode(92);
-for (const f of walk('D:/Trea/PARK/backend/app/Http/Controllers')) {
+for (const f of walk('/absolute/path/to/PARK/backend/app/Http/Controllers')) {
   const s = fs.readFileSync(f, 'utf8');
   const re = new RegExp('catch\\s*\\(\\s*(' + BS + BS + '?[A-Za-z' + BS + BS + ']+)', 'g');
   let m; const seq = [];

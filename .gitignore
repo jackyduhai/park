@@ -95,3 +95,5 @@ __pycache__/
 # Windows 保留设备名残留（某次重定向误建；沙箱内 DeleteFileW 恒拒绝访问，
 # 需在管理员 cmd 里执行 del "\\?\D:\Trea\PARK\miniprogram\NUL" 手工清理）
 /miniprogram/NUL
+
+# ��������ʱ���ɵ����ܲ����Դ�룬�����QA/

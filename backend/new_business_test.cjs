@@ -1,8 +1,6 @@
 /**
- * 新业务流端到端测试（基于 58 项全链路套件 + 新增临时出租/请假/使用天数/到期口径）
- * 需先启动：php artisan serve --env=testing --port=8099
- * 前置：迁移 + seed 完成，admin/inspector 密码已重置
- */
+ * 鏂颁笟鍔℃祦绔埌绔祴璇曪紙鍩轰簬 58 椤瑰叏閾捐矾濂椾欢 + 鏂板涓存椂鍑虹/璇峰亣/浣跨敤澶╂暟/鍒版湡鍙ｅ緞锛? * 闇€鍏堝惎鍔細php artisan serve --env=testing --port=8099
+ * 鍓嶇疆锛氳縼绉?+ seed 瀹屾垚锛宎dmin/inspector 瀵嗙爜宸查噸缃? */
 const { execSync } = require('child_process');
 const BASE = 'http://127.0.0.1:8099/api';
 let pass = 0, fail = 0;
@@ -21,150 +19,140 @@ async function req(method, path, { token, body, headers = {} } = {}) {
 const listOf = (j) => Array.isArray(j?.data) ? j.data : (j?.data?.data || j?.data?.list || j?.data || []);
 
 (async () => {
-  console.log('========== 新业务流测试 ==========');
+  console.log('========== 鏂颁笟鍔℃祦娴嬭瘯 ==========');
 
-  // 登录
+  // 鐧诲綍
   let r = await req('POST', '/auth/admin/login', { body: { username: 'admin', password: 'TestAdmin#2026' } });
-  ok('管理员登录', r.status === 200 && !!r.json?.data?.token, r.status);
+  ok('绠＄悊鍛樼櫥褰?, r.status === 200 && !!r.json?.data?.token, r.status);
   const adminToken = r.json?.data?.token;
   const admin = (t) => ({ token: adminToken, ...t });
 
   r = await req('POST', '/auth/inspector/login', { body: { phone: '13800138001', password: 'TestInsp#2026' } });
-  ok('巡检员登录', r.status === 200, r.status);
+  ok('宸℃鍛樼櫥褰?, r.status === 200, r.status);
   const inspToken = r.json?.data?.token;
 
-  // 准备：确保有 A-301 这个未占用车位
-  await req('POST', '/admin/spaces', admin({ body: { space_id: 'A-301', area: 'A区' } }));
-  await req('POST', '/admin/spaces', admin({ body: { space_id: 'A-302', area: 'A区' } }));
-  await req('POST', '/admin/spaces', admin({ body: { space_id: 'A-303', area: 'A区' } }));
+  // 鍑嗗锛氱‘淇濇湁 A-301 杩欎釜鏈崰鐢ㄨ溅浣?  await req('POST', '/admin/spaces', admin({ body: { space_id: 'A-301', area: 'A鍖? } }));
+  await req('POST', '/admin/spaces', admin({ body: { space_id: 'A-302', area: 'A鍖? } }));
+  await req('POST', '/admin/spaces', admin({ body: { space_id: 'A-303', area: 'A鍖? } }));
 
-  // 创建租户 + 60 天合同
-  r = await req('POST', '/admin/customers', admin({ body: { customer_id: 'C-NEW-01', name: '车主', phone: '13900139201' } }));
+  // 鍒涘缓绉熸埛 + 60 澶╁悎鍚?  r = await req('POST', '/admin/customers', admin({ body: { customer_id: 'C-NEW-01', name: '杞︿富', phone: '13900139201' } }));
   const custPwd = r.json?.data?.default_password;
-  ok('创建租户', r.status === 200 && !!custPwd);
+  ok('鍒涘缓绉熸埛', r.status === 200 && !!custPwd);
 
   r = await req('POST', '/admin/leases', admin({ body: {
-    customer_name: '车主', phone: '13900139201',
-    plate_numbers: ['辽B90001'],
+    customer_name: '杞︿富', phone: '13900139201',
+    plate_numbers: ['杈紹90001'],
     space_ids: ['A-301'],
     lease_start_date: '2026-09-01', lease_end_date: '2026-12-31',
     total_amount: 1800
   }}));
-  ok('签约 60 天/60 天总额 1800 元的租约', r.status === 200 && r.json?.data?.total_days === 121, 'total_days=' + r.json?.data?.total_days);
+  ok('绛剧害 60 澶?60 澶╂€婚 1800 鍏冪殑绉熺害', r.status === 200 && r.json?.data?.total_days === 121, 'total_days=' + r.json?.data?.total_days);
   const leaseId = r.json?.data?.lease_id;
   const custTokenRes = await req('POST', '/auth/customer/login', { body: { phone: '13900139201', password: custPwd } });
   const custToken = custTokenRes.json?.data?.token;
 
-  // 1. 正常巡检扣减 used_days
-  r = await req('POST', '/inspections', { token: inspToken, body: { space_id: 'A-301', plate_number: '辽B90001' } });
-  ok('巡检-租户车牌登记', r.status === 200 && r.json?.data?.is_mismatch === false);
+  // 1. 姝ｅ父宸℃鎵ｅ噺 used_days
+  r = await req('POST', '/inspections', { token: inspToken, body: { space_id: 'A-301', plate_number: '杈紹90001' } });
+  ok('宸℃-绉熸埛杞︾墝鐧昏', r.status === 200 && r.json?.data?.is_mismatch === false);
 
-  // 验证租户端能看到 total_days / used_days / total_amount
+  // 楠岃瘉绉熸埛绔兘鐪嬪埌 total_days / used_days / total_amount
   r = await req('GET', '/leases/my', { token: custToken });
   const myLease = listOf(r.json).find(x => x.lease_id === leaseId);
-  ok('租户端租赁显示 total_days/used_days/remaining_days', r.status === 200 && myLease?.total_days === 121 && myLease?.used_days === 1 && myLease?.remaining_days === 120 && myLease?.total_amount === 1800, JSON.stringify(myLease).slice(0, 200));
+  ok('绉熸埛绔璧佹樉绀?total_days/used_days/remaining_days', r.status === 200 && myLease?.total_days === 121 && myLease?.used_days === 1 && myLease?.remaining_days === 120 && myLease?.total_amount === 1800, JSON.stringify(myLease).slice(0, 200));
 
-  // 2. 再次同一天拍照 - 不重复扣减
-  r = await req('POST', '/inspections', { token: inspToken, body: { space_id: 'A-301', plate_number: '辽B90001' } });
-  ok('同日多次拍照(不重复扣减)', r.status === 200);
+  // 2. 鍐嶆鍚屼竴澶╂媿鐓?- 涓嶉噸澶嶆墸鍑?  r = await req('POST', '/inspections', { token: inspToken, body: { space_id: 'A-301', plate_number: '杈紹90001' } });
+  ok('鍚屾棩澶氭鎷嶇収(涓嶉噸澶嶆墸鍑?', r.status === 200);
   r = await req('GET', '/leases/my', { token: custToken });
   const myLease2 = listOf(r.json).find(x => x.lease_id === leaseId);
-  ok('同日多次仅 used_days=1', myLease2?.used_days === 1, 'used_days=' + myLease2?.used_days);
+  ok('鍚屾棩澶氭浠?used_days=1', myLease2?.used_days === 1, 'used_days=' + myLease2?.used_days);
 
-  // 3. 临时出租授权-不触发错配
-  // 取得 7 天后日期
-  // 统一按北京时间取日期（后端 after_or_equal:today 按 Asia/Shanghai 校验）
-  const BJ_OFFSET = 8 * 3600 * 1000;
+  // 3. 涓存椂鍑虹鎺堟潈-涓嶈Е鍙戦敊閰?  // 鍙栧緱 7 澶╁悗鏃ユ湡
+  // 缁熶竴鎸夊寳浜椂闂村彇鏃ユ湡锛堝悗绔?after_or_equal:today 鎸?Asia/Shanghai 鏍￠獙锛?  const BJ_OFFSET = 8 * 3600 * 1000;
   const today = new Date(Date.now() + BJ_OFFSET); const fmt = (d) => new Date(d.getTime() + BJ_OFFSET).toISOString().slice(0, 10);
   const d1 = new Date(today.getTime() + 86400000 * 7); const d2 = new Date(today.getTime() + 86400000 * 8);
-  // 创建两个独立车位场景：A-301 (租户车位) 和 A-302 (后续测试用)
+  // 鍒涘缓涓や釜鐙珛杞︿綅鍦烘櫙锛欰-301 (绉熸埛杞︿綅) 鍜?A-302 (鍚庣画娴嬭瘯鐢?
   r = await req('POST', '/admin/temporary-rentals', admin({ body: {
     space_id: 'A-301', lease_id: leaseId,
     start_date: fmt(d1), end_date: fmt(d2),
-    plate_numbers: ['辽B99999'],
-    temp_customer_name: '临时张三', temp_customer_phone: '13900000001'
+    plate_numbers: ['杈紹99999'],
+    temp_customer_name: '涓存椂寮犱笁', temp_customer_phone: '13900000001'
   }}));
-  ok('管理员创建未来日期的临时出租窗口', r.status === 200 && !!r.json?.data?.rental_id, 'status=' + r.status);
+  ok('绠＄悊鍛樺垱寤烘湭鏉ユ棩鏈熺殑涓存椂鍑虹绐楀彛', r.status === 200 && !!r.json?.data?.rental_id, 'status=' + r.status);
   const futureRentalId = r.json?.data?.rental_id;
 
-  // 4. 临时出租覆盖今日 → 临时出租车牌巡检-不触发错配+is_temporary=true
-  const d0 = new Date(today.getTime() + 86400000 * 5); // 5天后
+  // 4. 涓存椂鍑虹瑕嗙洊浠婃棩 鈫?涓存椂鍑虹杞︾墝宸℃-涓嶈Е鍙戦敊閰?is_temporary=true
+  const d0 = new Date(today.getTime() + 86400000 * 5); // 5澶╁悗
   r = await req('POST', '/admin/temporary-rentals', admin({ body: {
     space_id: 'A-301', lease_id: leaseId,
-    start_date: fmt(today), end_date: fmt(d0), // 覆盖今天
-    plate_numbers: ['辽B99999']
+    start_date: fmt(today), end_date: fmt(d0), // 瑕嗙洊浠婂ぉ
+    plate_numbers: ['杈紹99999']
   }}));
-  ok('管理员创建覆盖今日的临时出租', r.status === 200);
+  ok('绠＄悊鍛樺垱寤鸿鐩栦粖鏃ョ殑涓存椂鍑虹', r.status === 200);
   const todayRentalId = r.json?.data?.rental_id;
-  r = await req('POST', '/inspections', { token: inspToken, body: { space_id: 'A-301', plate_number: '辽B99999' } });
-  ok('临时出租车牌巡检-不触发错配+is_temporary=true', r.status === 200 && r.json?.data?.is_mismatch === false && r.json?.data?.is_temporary === true, JSON.stringify(r.json?.data).slice(0, 200));
+  r = await req('POST', '/inspections', { token: inspToken, body: { space_id: 'A-301', plate_number: '杈紹99999' } });
+  ok('涓存椂鍑虹杞︾墝宸℃-涓嶈Е鍙戦敊閰?is_temporary=true', r.status === 200 && r.json?.data?.is_mismatch === false && r.json?.data?.is_temporary === true, JSON.stringify(r.json?.data).slice(0, 200));
 
-  // 验证 used_days 不被这次加 (仍是 1)
+  // 楠岃瘉 used_days 涓嶈杩欐鍔?(浠嶆槸 1)
   r = await req('GET', '/leases/my', { token: custToken });
   const myLease3 = listOf(r.json).find(x => x.lease_id === leaseId);
-  ok('临时出租日不扣租户 used_days(仍=1)', myLease3?.used_days === 1, 'used_days=' + myLease3?.used_days);
+  ok('涓存椂鍑虹鏃ヤ笉鎵ｇ鎴?used_days(浠?1)', myLease3?.used_days === 1, 'used_days=' + myLease3?.used_days);
 
-  // 5. 取消今日覆盖的临时出租 → 陌生车牌重新判错配
-  r = await req('POST', `/admin/temporary-rentals/${todayRentalId}/cancel`, admin({}));
-  ok('取消今日临时出租窗口', r.status === 200);
-  r = await req('POST', '/inspections', { token: inspToken, body: { space_id: 'A-301', plate_number: '辽B99999' } });
-  ok('取消后陌生车牌判错配', r.status === 200 && r.json?.data?.is_mismatch === true, JSON.stringify(r.json?.data).slice(0, 200));
+  // 5. 鍙栨秷浠婃棩瑕嗙洊鐨勪复鏃跺嚭绉?鈫?闄岀敓杞︾墝閲嶆柊鍒ら敊閰?  r = await req('POST', `/admin/temporary-rentals/${todayRentalId}/cancel`, admin({}));
+  ok('鍙栨秷浠婃棩涓存椂鍑虹绐楀彛', r.status === 200);
+  r = await req('POST', '/inspections', { token: inspToken, body: { space_id: 'A-301', plate_number: '杈紹99999' } });
+  ok('鍙栨秷鍚庨檶鐢熻溅鐗屽垽閿欓厤', r.status === 200 && r.json?.data?.is_mismatch === true, JSON.stringify(r.json?.data).slice(0, 200));
 
-  // 6. 车主端闲置申报（A-301 已有租约，可正常申报）
-  r = await req('POST', '/leave-requests', { token: custToken, body: {
-    space_id: 'A-301', start_date: '2026-11-01', end_date: '2026-11-03', reason: '春节回家'
+  // 6. 杞︿富绔棽缃敵鎶ワ紙A-301 宸叉湁绉熺害锛屽彲姝ｅ父鐢虫姤锛?  r = await req('POST', '/leave-requests', { token: custToken, body: {
+    space_id: 'A-301', start_date: '2026-11-01', end_date: '2026-11-03', reason: '鏄ヨ妭鍥炲'
   }});
-  ok('车主提交闲置申报(A-301)', r.status === 200 && !!r.json?.data?.request_id, JSON.stringify(r.json).slice(0, 200));
+  ok('杞︿富鎻愪氦闂茬疆鐢虫姤(A-301)', r.status === 200 && !!r.json?.data?.request_id, JSON.stringify(r.json).slice(0, 200));
   const reqId = r.json?.data?.request_id;
 
-  // 管理员审批 → 自动生成临时出租
-  r = await req('POST', `/admin/leave-requests/${reqId}/approve`, admin({ body: { review_note: '同意' } }));
-  ok('管理员审批-自动生成临时出租', r.status === 200 && !!r.json?.data?.rental_id, JSON.stringify(r.json).slice(0, 200));
+  // 绠＄悊鍛樺鎵?鈫?鑷姩鐢熸垚涓存椂鍑虹
+  r = await req('POST', `/admin/leave-requests/${reqId}/approve`, admin({ body: { review_note: '鍚屾剰' } }));
+  ok('绠＄悊鍛樺鎵?鑷姩鐢熸垚涓存椂鍑虹', r.status === 200 && !!r.json?.data?.rental_id, JSON.stringify(r.json).slice(0, 200));
   const autoRentalId = r.json?.data?.rental_id;
 
-  // 验证临时出租列表
+  // 楠岃瘉涓存椂鍑虹鍒楄〃
   r = await req('GET', '/admin/temporary-rentals', admin({}));
-  ok('临时出租列表查询', r.status === 200 && listOf(r.json).find(x => x.rental_id === autoRentalId));
+  ok('涓存椂鍑虹鍒楄〃鏌ヨ', r.status === 200 && listOf(r.json).find(x => x.rental_id === autoRentalId));
 
-  // 7. 车主端按天分组巡检记录
+  // 7. 杞︿富绔寜澶╁垎缁勫贰妫€璁板綍
   r = await req('GET', '/user/inspections/grouped?space_id=A-301&days=14', { token: custToken });
-  ok('车主端按天分组巡检', r.status === 200 && Array.isArray(r.json?.data?.days) && r.json.data.days.length >= 1, JSON.stringify(r.json?.data).slice(0, 200));
+  ok('杞︿富绔寜澶╁垎缁勫贰妫€', r.status === 200 && Array.isArray(r.json?.data?.days) && r.json.data.days.length >= 1, JSON.stringify(r.json?.data).slice(0, 200));
 
-  // 8. 权限：A 车主申报的闲置不能在 B 车主那里看
-  r = await req('POST', '/admin/customers', admin({ body: { customer_id: 'C-NEW-02', name: '车主B', phone: '13900139202' } }));
+  // 8. 鏉冮檺锛欰 杞︿富鐢虫姤鐨勯棽缃笉鑳藉湪 B 杞︿富閭ｉ噷鐪?  r = await req('POST', '/admin/customers', admin({ body: { customer_id: 'C-NEW-02', name: '杞︿富B', phone: '13900139202' } }));
   const bPwd = r.json?.data?.default_password;
   const bLogin = await req('POST', '/auth/customer/login', { body: { phone: '13900139202', password: bPwd } });
   const bToken = bLogin.json?.data?.token;
   r = await req('GET', '/leave-requests', { token: bToken });
-  ok('B车主看不到A车主的申报', r.status === 200 && listOf(r.json).filter(x => x.customer_id !== 'C-NEW-02').length === 0);
+  ok('B杞︿富鐪嬩笉鍒癆杞︿富鐨勭敵鎶?, r.status === 200 && listOf(r.json).filter(x => x.customer_id !== 'C-NEW-02').length === 0);
 
-  // 9. 过期任务用使用额度口径
-  // 通过 SQL 直接把 used_days 凑满（绕开无 route 的 tinker 调用）
-  const Database = require('better-sqlite3');
+  // 9. 杩囨湡浠诲姟鐢ㄤ娇鐢ㄩ搴﹀彛寰?  // 閫氳繃 SQL 鐩存帴鎶?used_days 鍑戞弧锛堢粫寮€鏃?route 鐨?tinker 璋冪敤锛?  const Database = require('better-sqlite3');
   try {
-    const db = new Database('D:/Trea/PARK/backend/database/testing.sqlite');
+    const db = new Database('/absolute/path/to/PARK/backend/database/testing.sqlite');
     db.prepare("UPDATE space_leases SET used_days = 999 WHERE lease_id = ?").run(leaseId);
     db.close();
   } catch (e) {
-    // SQLite busy 时跳过此断言，后续单独跑 artisan 命令补测
-    console.log('  SKIP  凑满 used_days:', e.message);
+    // SQLite busy 鏃惰烦杩囨鏂█锛屽悗缁崟鐙窇 artisan 鍛戒护琛ユ祴
+    console.log('  SKIP  鍑戞弧 used_days:', e.message);
   }
-  let out = execSync('php artisan leases:update-expired --env=testing', { cwd: 'D:/Trea/PARK/backend', encoding: 'utf8' });
-  ok('到期任务按 used_days 翻 expired 状态', out.includes('expired') || out.includes('expir'), out.split('\n').slice(0,3).join('|'));
+  let out = execSync('php artisan leases:update-expired --env=testing', { cwd: '/absolute/path/to/PARK/backend', encoding: 'utf8' });
+  ok('鍒版湡浠诲姟鎸?used_days 缈?expired 鐘舵€?, out.includes('expired') || out.includes('expir'), out.split('\n').slice(0,3).join('|'));
   r = await req('GET', `/leases/${leaseId}`, { token: custToken });
-  ok('过期后租户端 lease.is_expired=true', r.json?.data?.is_expired === true);
+  ok('杩囨湡鍚庣鎴风 lease.is_expired=true', r.json?.data?.is_expired === true);
 
-  // 10. 重算命令可用
-  out = execSync('php artisan leases:recalculate-used-days --lease-id=' + leaseId + ' --env=testing', { cwd: 'D:/Trea/PARK/backend', encoding: 'utf8' });
-  ok('重算 used_days 命令可执行', !out.startsWith('ERR:') && /重算|done/i.test(out), out.split('\n').slice(0,2).join('|'));
+  // 10. 閲嶇畻鍛戒护鍙敤
+  out = execSync('php artisan leases:recalculate-used-days --lease-id=' + leaseId + ' --env=testing', { cwd: '/absolute/path/to/PARK/backend', encoding: 'utf8' });
+  ok('閲嶇畻 used_days 鍛戒护鍙墽琛?, !out.startsWith('ERR:') && /閲嶇畻|done/i.test(out), out.split('\n').slice(0,2).join('|'));
 
-  // 11. 巡检员重置 / 短信接口移除
+  // 11. 宸℃鍛橀噸缃?/ 鐭俊鎺ュ彛绉婚櫎
   r = await req('POST', '/admin/inspectors/INS002/reset-password', admin({}));
-  ok('巡检员密码重置仍正常', r.status === 200);
+  ok('宸℃鍛樺瘑鐮侀噸缃粛姝ｅ父', r.status === 200);
   r = await req('POST', '/auth/send-phone-code', { body: { phone: '13900139201' } });
-  ok('短信接口已移除(404)', r.status === 404);
+  ok('鐭俊鎺ュ彛宸茬Щ闄?404)', r.status === 404);
 
   console.log('\n=========================================');
-  console.log(`总计: ${pass + fail} 项, 通过 ${pass}, 失败 ${fail}`);
-  if (failures.length) { console.log('\n失败项:'); failures.forEach(f => console.log('  - ' + f)); }
+  console.log(`鎬昏: ${pass + fail} 椤? 閫氳繃 ${pass}, 澶辫触 ${fail}`);
+  if (failures.length) { console.log('\n澶辫触椤?'); failures.forEach(f => console.log('  - ' + f)); }
 })();

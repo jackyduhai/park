@@ -1,21 +1,21 @@
 const fs = require('fs');
 const files = [
-  'D:/Trea/PARK/miniprogram/pages/spaces/spaces.wxml',
-  'D:/Trea/PARK/miniprogram/pages/message/message.wxml',
-  'D:/Trea/PARK/miniprogram/pages/user/detail.wxml',
-  'D:/Trea/PARK/miniprogram/pages/user/records.wxml',
-  'D:/Trea/PARK/miniprogram/pages/areas/areas.wxml',
-  'D:/Trea/PARK/miniprogram/pages/about/about.wxml',
-  'D:/Trea/PARK/miniprogram/pages/about/agreement.wxml',
-  'D:/Trea/PARK/miniprogram/pages/about/privacy.wxml',
-  'D:/Trea/PARK/miniprogram/pages/inspect/inspect.wxml',
-  'D:/Trea/PARK/miniprogram/pages/manual-input/manual-input.wxml',
-  'D:/Trea/PARK/miniprogram/pages/message/message.wxml',
-  'D:/Trea/PARK/miniprogram/pages/my-reports/my-reports.wxml',
-  'D:/Trea/PARK/miniprogram/pages/report/report.wxml',
-  'D:/Trea/PARK/miniprogram/pages/reset-password/reset-password.wxml',
-  'D:/Trea/PARK/miniprogram/pages/user/index.wxml',
-  'D:/Trea/PARK/miniprogram/pages/user/profile.wxml',
+  '/absolute/path/to/PARK/miniprogram/pages/spaces/spaces.wxml',
+  '/absolute/path/to/PARK/miniprogram/pages/message/message.wxml',
+  '/absolute/path/to/PARK/miniprogram/pages/user/detail.wxml',
+  '/absolute/path/to/PARK/miniprogram/pages/user/records.wxml',
+  '/absolute/path/to/PARK/miniprogram/pages/areas/areas.wxml',
+  '/absolute/path/to/PARK/miniprogram/pages/about/about.wxml',
+  '/absolute/path/to/PARK/miniprogram/pages/about/agreement.wxml',
+  '/absolute/path/to/PARK/miniprogram/pages/about/privacy.wxml',
+  '/absolute/path/to/PARK/miniprogram/pages/inspect/inspect.wxml',
+  '/absolute/path/to/PARK/miniprogram/pages/manual-input/manual-input.wxml',
+  '/absolute/path/to/PARK/miniprogram/pages/message/message.wxml',
+  '/absolute/path/to/PARK/miniprogram/pages/my-reports/my-reports.wxml',
+  '/absolute/path/to/PARK/miniprogram/pages/report/report.wxml',
+  '/absolute/path/to/PARK/miniprogram/pages/reset-password/reset-password.wxml',
+  '/absolute/path/to/PARK/miniprogram/pages/user/index.wxml',
+  '/absolute/path/to/PARK/miniprogram/pages/user/profile.wxml',
 ];
 let allOk = true;
 const seen = new Set();
@@ -32,7 +32,7 @@ for (const f of files) {
       const top = stack.pop();
       if (top !== tag) {
         const line = s.slice(0, m.index).split('\n').length;
-        console.log(`MISMATCH ${f.replace(/\\/g, '/')} 行${line}: 期望 </${top}> 实际 </${tag}>`);
+        console.log(`MISMATCH ${f.replace(/\\/g, '/')} 琛?{line}: 鏈熸湜 </${top}> 瀹為檯 </${tag}>`);
         ok = false; allOk = false; break;
       }
     } else stack.push(tag);
@@ -40,4 +40,4 @@ for (const f of files) {
   if (ok && stack.length) { console.log(`UNCLOSED ${f.replace(/\\/g, '/')}: ${stack.join(',')}`); allOk = false; }
   else if (ok) console.log(`OK ${f.replace(/\\/g, '/')}`);
 }
-console.log(allOk ? '\n全部嵌套配平正确' : '\n存在问题，需修复');
+console.log(allOk ? '\n鍏ㄩ儴宓屽閰嶅钩姝ｇ‘' : '\n瀛樺湪闂锛岄渶淇');
