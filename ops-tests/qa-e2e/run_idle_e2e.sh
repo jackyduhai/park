@@ -4,7 +4,7 @@
 set -u
 
 export PATH="/usr/bin:/bin:/mingw64/bin:/c/Windows/System32:$PATH"
-ROOT="D:/Trea/PARK"
+ROOT="/absolute/path/to/PARK"
 BE="$ROOT/backend"
 DB="$BE/database/testing.sqlite"
 PORT=8090

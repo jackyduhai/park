@@ -25,7 +25,7 @@
 set -u
 
 # 路径可用环境变量覆盖，仅为本地自测方便，服务器上无需设置。
-APP="${PARK_APP:-/www/wwwroot/218.25.54.60_888}"
+APP="${PARK_APP:-/www/wwwroot/PARK_APP_ROOT}"
 VHOST_DIR="${PARK_VHOST_DIR:-/www/server/panel/vhost/nginx}"
 NGINX_BIN="${PARK_NGINX_BIN:-nginx}"
 # 测试模式：设为 1 时跳过 nginx -t 与实际 reload，仅做文件改写。服务器上不要设置。
@@ -51,7 +51,8 @@ if [ ! -d "$VHOST_DIR" ]; then
 fi
 
 CONF=""
-for k in 218.25.54.60_888 gongfupanda; do
+# 站点识别关键字：默认用应用根目录名，可用环境变量覆盖（多个关键字以空格分隔）
+for k in ${PARK_SITE_KEYS:-PARK_APP_ROOT park}; do
   CONF=$(grep -rl "$k" "$VHOST_DIR"/*.conf 2>/dev/null | head -1)
   [ -n "$CONF" ] && break
 done
@@ -271,10 +272,10 @@ if printf '%s\n' "$NG_OUT" | grep -q "successful"; then
   echo
   rule
   echo " 完成。验证方式（每个应只返回一条 cache-control）："
-  echo "   curl -sI 'https://www.gongfupanda.cn/admin/js/app.js?v=20260910c' | grep -i cache-control"
+  echo "   curl -sI 'https://YOUR_DOMAIN/admin/js/app.js?v=20260910c' | grep -i cache-control"
   echo "   期望: cache-control: public, max-age=31536000, immutable"
   echo
-  echo "   curl -sI https://www.gongfupanda.cn/admin/index.html | grep -i cache-control"
+  echo "   curl -sI https://YOUR_DOMAIN/admin/index.html | grep -i cache-control"
   echo "   期望: cache-control: no-cache, no-store, must-revalidate"
   rule
 else

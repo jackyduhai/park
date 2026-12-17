@@ -459,7 +459,7 @@ def cmd_pack(args):
     print("\n服务端部署（二选一）:")
     print("  [方式A · 推荐] 只上传 1 个文件（zip），服务端粘一段命令 —— 上传环节的失败点最少")
     print(f"    1. 只上传 {out.name} 到应用根目录（不必传 md5，也不必传 apply_package.sh）")
-    print("    2. cd /www/wwwroot/218.25.54.60_888/  然后整段粘贴:")
+    print("    2. cd /www/wwwroot/YOUR_APP_ROOT/  然后整段粘贴:")
     print(f"       Z={out.name}")
     print("       ls -l \"$Z\" || echo '包还没上传成功，先传上来再跑'")
     print("       cp -r public/admin \"public/admin.bak-$(date +%Y%m%d-%H%M%S)\"")

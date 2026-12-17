@@ -11,8 +11,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        // 强制设置 SQLite 数据库路径为绝对路径
-        // $this->app['config']->set('database.connections.sqlite.database', 'D:/Trea/PARK/backend/database/database.sqlite');
+        // 强制设置 SQLite 数据库路径为绝对路径（由部署环境自行指定）
+        // $this->app['config']->set('database.connections.sqlite.database', '/absolute/path/to/backend/database/database.sqlite');
     }
 
     /**

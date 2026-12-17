@@ -21,13 +21,13 @@ function detectEnv() {
 const ENV = detectEnv();
 
 // 真机调试配置：使用电脑局域网 IP
-const DEV_BASE_URL = 'https://www.gongfupanda.cn';  // 本地开发（使用远程服务器）
+const DEV_BASE_URL = 'https://YOUR_DOMAIN';  // 本地开发（使用远程服务器）
 
 const BASE_URL = ENV === 'develop'
   ? DEV_BASE_URL  // 开发环境 - 本地调试
   : ENV === 'trial'
-  ? 'https://www.gongfupanda.cn'  // 体验版环境 - 测试服务器
-  : 'https://www.gongfupanda.cn';  // 生产环境 - 正式服务器
+  ? 'https://YOUR_DOMAIN'  // 体验版环境 - 测试服务器
+  : 'https://YOUR_DOMAIN';  // 生产环境 - 正式服务器
 const TIMEOUT = 15000; // 15秒超时，避免用户长时间等待
 
 // 请求拦截器

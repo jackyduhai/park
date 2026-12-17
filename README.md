@@ -1,6 +1,6 @@
 # 智慧停车巡检系统（PARK）
 
-管理后台 + 微信小程序 + Laravel 后端。部署在宝塔面板服务器 `218.25.54.60`。
+管理后台 + 微信小程序 + Laravel 后端。
 
 ---
 
@@ -92,17 +92,14 @@ bash ops-tests/static_cache/run_tests.sh 2    # 只跑场景 2
 
 ```
 PARK/
-├── backend/                    → 服务端应用根 /www/wwwroot/218.25.54.60_888/
+├── backend/                    → 服务端应用根（按实际部署路径放置）
 │   ├── app/
 │   ├── config/
 │   ├── routes/
 │   ├── public/                 → 站点文档根
 │   │   └── admin/              → 管理后台前端真源
 │   └── tests/
-├── miniprogram/                → 服务端 /miniprogram/（实际由微信开发者工具上传）
-├── _legacy/                    → 归档，禁止取物料
-│   ├── admin-20260424/         → 已废弃的根目录前端副本
-│   └── build-scripts/          → 已废弃的旧打包脚本
+├── miniprogram/                → 微信小程序（由微信开发者工具上传）
 ├── ops-tests/static_cache/     → setup_static_cache.sh 的本地回归测试（不碰服务器）
 ├── deploy_tool.py              → 本地打包与校验唯一入口
 ├── apply_package.sh            → 服务端一键部署（备份 + 逐文件核对）
@@ -114,15 +111,17 @@ PARK/
 
 ---
 
-## 五、服务器信息
+## 五、部署信息
 
-| 项 | 值 |
+具体服务器地址、域名与面板路径不在仓库中记录，请以运维侧配置为准。
+
+| 项 | 说明 |
 |---|---|
-| 应用根目录 | `/www/wwwroot/218.25.54.60_888/` |
-| 访问入口 | `https://www.gongfupanda.cn` / `IP:6789` |
-| 站点架构 | Nginx 反向代理 → `127.0.0.1:6789`（后端 PHP 进程） |
-| Nginx 配置 | `/www/server/panel/vhost/nginx/218.25.54.60_888.conf` |
-| 应用时区 | Asia/Shanghai（服务器系统时区为 UTC） |
+| 应用根目录 | 由部署环境决定，可通过 `PARK_APP` 环境变量指定 |
+| 访问入口 | 由部署环境决定 |
+| 站点架构 | Nginx 反向代理 → 后端 PHP 进程（默认 `127.0.0.1:6789`） |
+| Nginx 配置 | 由部署环境决定，可通过 `PARK_VHOST_DIR` 指定 |
+| 应用时区 | Asia/Shanghai |
 
 ### 运维红线
 

@@ -21,7 +21,7 @@
 #      Laravel 会静默吞掉异常。
 set -u
 
-APP="/www/wwwroot/218.25.54.60_888"
+APP="/www/wwwroot/PARK_APP_ROOT"
 SEARCH_DIRS="/tmp $APP /www/wwwroot /root $HOME"
 
 RULE="------------------------------------------------------------"
